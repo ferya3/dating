@@ -36,7 +36,9 @@ class _Out {
 
 class ChatPage extends ConsumerStatefulWidget {
   const ChatPage({super.key, required this.id, required this.person});
-  final String id;
+
+  /// null until the first message is sent.
+  final String? id;
   final Person person;
   @override
   ConsumerState<ChatPage> createState() => _ChatPageState();
@@ -44,7 +46,8 @@ class ChatPage extends ConsumerStatefulWidget {
 
 class _ChatPageState extends ConsumerState<ChatPage> {
   final text = TextEditingController();
-  List<Json>? messages;
+  late String? id = widget.id;
+  late List<Json>? messages = id == null ? [] : null;
   final out = <_Out>[];
   bool more = false, typing = false, imaging = false, older = false;
   Object? error;
@@ -58,8 +61,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     ref.listenManual(realtimeProvider, fireImmediately: true, (_, rt) {
       live?.cancel();
       live = rt?.events.listen((e) {
-        if (e.type == 'connected') { load(); return; }
-        if (e.data['conversation_id'] != widget.id || !mounted) return;
+        if (!mounted) return;
+        if (e.type == 'sync') return load().ignore();
+        if (id == null || e.data['conversation_id'] != id) return;
         switch (e.type) {
           case 'typing':
             quiet?.cancel();
@@ -85,9 +89,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   }
 
   Future<void> load({bool before = false}) async {
+    if (id == null) return;
     if (before) { if (older) return; setState(() => older = true); }
     try {
-      final r = await ref.api.get('/conversations/${widget.id}/messages', before ? {'before': messages!.last['id']} : null);
+      final r = await ref.api.get('/conversations/$id/messages', before ? {'before': messages!.last['id']} : null);
       if (!mounted) return;
       final got = List<Json>.from(r['messages']);
       final wasNewest = messages?.where((m) => !m['mine']).firstOrNull?['id'];
@@ -109,7 +114,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       });
       final newest = messages!.where((m) => !m['mine']).firstOrNull?['id'];
       if (newest != null && newest != wasNewest) {
-        await ref.api.post('/conversations/${widget.id}/read');
+        await ref.api.post('/conversations/$id/read');
         if (mounted) ref.invalidate(conversationsProvider);
       }
     } catch (e) {
@@ -123,7 +128,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     setState(() { o.failed = false; if (!out.contains(o)) out.add(o); });
     void giveBack() => setState(() { out.remove(o); if (text.text.isEmpty) text.text = o.body; });
     try {
-      await ref.api.post('/conversations/${widget.id}/messages', {'body': o.body, 'client_id': o.id, 'confirmed': confirmed});
+      final r = await ref.api.post(id == null ? '/people/${widget.person.id}/messages' : '/conversations/$id/messages', {'body': o.body, 'client_id': o.id, 'confirmed': confirmed});
+      if (id == null) {
+        id = r['conversation_id'];
+        if (mounted) { ref.read(deckProvider.notifier).drop(widget.person.id); ref.invalidate(picksProvider); }
+      }
       await load();
       if (mounted) { setState(() => out.remove(o)); ref.invalidate(conversationsProvider); }
     } on ApiError catch (e) {
@@ -153,7 +162,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (f == null || !mounted) return;
     setState(() => imaging = true);
     try {
-      await ref.api.post('/conversations/${widget.id}/images', FormData.fromMap({'image': f, 'client_id': uuid()}));
+      await ref.api.post('/conversations/$id/images', FormData.fromMap({'image': f, 'client_id': uuid()}));
       await load();
     } catch (e) {
       if (mounted) await problem(context, e);
@@ -163,9 +172,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   void type(String v) {
     setState(() {});
-    if (v.isEmpty || DateTime.now().difference(lastTyping).inSeconds < 3) return;
+    if (id == null || v.isEmpty || DateTime.now().difference(lastTyping).inSeconds < 3) return;
     lastTyping = DateTime.now();
-    ref.api.post('/conversations/${widget.id}/typing').ignore();
+    ref.api.post('/conversations/$id/typing').ignore();
   }
 
   @override
@@ -179,7 +188,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             child: Row(spacing: 10, children: [
               RoundBtn('برگشت', Icons.arrow_back_rounded, size: 42, bare: true, onTap: () => Navigator.maybePop(context)),
               Expanded(child: InkWell(onTap: () => go(context, PersonPage(p)), child: Row(spacing: 11, children: [Avatar(p.photos.firstOrNull, size: 46), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [NameLine(p, size: 23), if (typing) const Text('در حال نوشتن…', style: TextStyle(color: C.gold, fontSize: 12, height: 1.2))]))]))),
-              RoundBtn('گزینه‌های ${p.name}', Icons.more_horiz_rounded, size: 42, onTap: () => openSafety(context, ref, p, conversation: widget.id, onGone: () { if (mounted) Navigator.pop(this.context); })),
+              RoundBtn('گزینه‌های ${p.name}', Icons.more_horiz_rounded, size: 42, onTap: () => openSafety(context, ref, p, conversation: id, onGone: () { if (mounted) Navigator.pop(this.context); })),
             ]),
           ),
           Expanded(
@@ -199,7 +208,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
             child: Row(crossAxisAlignment: CrossAxisAlignment.end, spacing: 8, children: [
-              RoundBtn('فرستادن عکس', Icons.add_photo_alternate_outlined, onTap: imaging ? null : image),
+              RoundBtn('فرستادن عکس', Icons.add_photo_alternate_outlined, onTap: imaging || id == null ? null : image),
               Expanded(child: Semantics(label: 'پیام', child: TextField(key: const ValueKey('message'), controller: text, minLines: 1, maxLines: 5, maxLength: 2000, onChanged: type, buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null, decoration: const InputDecoration(hintText: 'پیام…', contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 11))))),
               RoundBtn('فرستادن', Icons.arrow_upward_rounded, gold: true, onTap: text.text.trim().isEmpty ? null : send),
             ]),

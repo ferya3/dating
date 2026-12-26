@@ -73,4 +73,12 @@ class Visible
         return $q->whereNotExists(fn ($e) => $e->from('likes as s')->where('s.from_id', $me->id)->whereColumn('s.to_id', 'tu.id')
             ->where(fn ($x) => $x->where('s.kind', 'like')->orWhere('s.created_at', '>', now()->subDays(30))));
     }
+
+    /** Not already talking, or done talking. */
+    public static function unmet(Builder $q, User $me): Builder
+    {
+        return $q->whereNotExists(fn ($e) => $e->from('matches as m')->where(fn ($x) => $x
+            ->where(fn ($y) => $y->where('m.user_a', $me->id)->whereColumn('m.user_b', 'tu.id'))
+            ->orWhere(fn ($y) => $y->where('m.user_b', $me->id)->whereColumn('m.user_a', 'tu.id'))));
+    }
 }

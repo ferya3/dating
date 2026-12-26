@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/person";
 import { Button, cx, State, Wordmark } from "@/components/ui";
-import { LikeSheet, MatchSheet, useProblem, useSwipe } from "@/features/actions";
+import { MatchSheet, useProblem, useSwipe } from "@/features/actions";
 import { Carousel } from "@/features/carousel";
 import { PersonSheet } from "@/features/person-sheet";
 import { useConversations, useMe, useNews } from "@/hooks/data";
@@ -24,11 +24,10 @@ export default function Discover() {
   const talks = useConversations().data ?? [];
   const news = useNews().data?.some((n) => !n.read_at);
   const deck = useQuery({ queryKey: ["discover"], queryFn: () => api<Deck>("GET", "/discover"), staleTime: Infinity });
-  const [liking, setLiking] = useState<Person | null>(null);
   const [open, setOpen] = useState<Person | null>(null);
   const [passed, setPassed] = useState<Person | null>(null);
   const drop = (id: string) => client.setQueryData<Deck>(["discover"], (d) => d && { ...d, people: d.people.filter((p) => p.id !== id) });
-  const { swipe, match, clear } = useSwipe((p, kind) => { drop(p.id); setLiking(null); setPassed(kind === "pass" ? p : null); });
+  const { swipe, match, clear } = useSwipe((p, kind) => { drop(p.id); setPassed(kind === "pass" ? p : null); });
   const empty = deck.data?.people.length === 0 && !deck.data.reason;
   const { refetch } = deck;
   // The deck is a page of the best people; when it runs out there may be more.
@@ -51,14 +50,13 @@ export default function Discover() {
       {deck.isPending || (empty && deck.isFetching) ? <State busy /> : deck.isError ? <State title="بارگذاری نشد" note={errorText(deck.error)}><Button onClick={() => refetch()}>تلاش دوباره</Button></State>
         : deck.data.reason === "hidden" ? <State title="پروفایلت پنهان است" note="تا وقتی پنهانی، نه دیده می‌شوی و نه کسی را می‌بینی."><Button onClick={() => router.push("/settings")}>تنظیمات حریم خصوصی</Button></State>
           : empty ? <State title="فعلاً کس دیگری نیست" note="فیلترهایت را کمی بازتر کن، یا فردا دوباره سر بزن."><Button tone="line" onClick={() => router.push("/settings#filters")}>تغییر فیلترها</Button></State>
-            : <Carousel people={deck.data.people} busy={swipe.isPending} onOpen={setOpen} onMessage={setLiking} onPass={(person) => swipe.mutate({ person, kind: "pass" })} />}
+            : <Carousel people={deck.data.people} busy={swipe.isPending} onOpen={setOpen} onMessage={(p) => router.push(`/messages/with/${p.id}`)} onPass={(person) => swipe.mutate({ person, kind: "pass" })} />}
       {talks.length > 0 && <section className="mt-3"><h2 className="mb-1 text-2xl"><Link href="/messages">پیام‌ها</Link></h2>
         <ul className="no-bar -mx-4 flex gap-5 overflow-x-auto px-4 pt-2">{talks.slice(0, 12).map((c) => <li key={c.id}><Link href={`/messages/${c.id}`} aria-label={`گفتگو با ${c.person.name}${c.unread ? `، ${fa(c.unread)} پیام نخوانده` : ""}`} className="grid justify-items-center gap-1">
           <span className={cx("relative rounded-full border-2 p-0.5", c.unread ? "border-gold" : "border-line")}><Avatar person={c.person} size={58} />{c.unread > 0 && <span className="gild absolute -end-1 -top-1 grid size-5 place-items-center rounded-full text-xs font-bold leading-none">{fa(c.unread)}</span>}</span><span className="max-w-18 truncate text-xs">{c.person.name}</span></Link></li>)}</ul></section>}
       {deck.data?.likes_left != null && !empty && <p className="mt-3 text-center text-xs text-dim">امروز {fa(deck.data.likes_left)} پسند دیگر داری.</p>}
       {passed && <div role="status" className="rise fixed inset-x-4 bottom-24 z-30 mx-auto flex max-w-md items-center justify-between rounded-2xl bg-stone py-1 ps-5 pe-1 shadow-xl lg:bottom-6"><span>از {passed.name} رد شدی.</span><Button tone="plain" icon={Undo2} className="text-gold" onClick={undo}>برگرداندن</Button></div>}
       <PersonSheet person={open} onClose={() => setOpen(null)} onDone={drop} />
-      <LikeSheet person={liking} onClose={() => setLiking(null)} busy={swipe.isPending} onSend={(note) => swipe.mutate({ person: liking!, kind: "like", note })} />
       <MatchSheet match={match} onClose={clear} />
     </>
   );

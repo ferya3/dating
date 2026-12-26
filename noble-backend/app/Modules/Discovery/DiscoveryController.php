@@ -27,7 +27,7 @@ class DiscoveryController
         if ($me->profile->hidden) {
             return ['people' => [], 'likes_left' => $left, 'reason' => 'hidden'];
         }
-        $pool = Visible::fresh(Visible::suitableFor($me), $me)->orderByDesc('tu.last_active_at')->limit(self::POOL)->get(['tu.id', 'tu.last_active_at', 'tp.verified_at']);
+        $pool = Visible::unmet(Visible::fresh(Visible::suitableFor($me), $me), $me)->orderByDesc('tu.last_active_at')->limit(self::POOL)->get(['tu.id', 'tu.last_active_at', 'tp.verified_at']);
 
         return ['people' => $this->rank($me, $pool, 15), 'likes_left' => $left, 'reason' => null];
     }
@@ -66,7 +66,7 @@ class DiscoveryController
     public function picks(Request $request)
     {
         $me = $request->user();
-        $ids = $me->profile->hidden ? [] : Visible::fresh(Visible::suitableFor($me), $me)->orderByDesc('tu.last_active_at')->limit(500)->pluck('tu.id')->all();
+        $ids = $me->profile->hidden ? [] : Visible::unmet(Visible::fresh(Visible::suitableFor($me), $me), $me)->orderByDesc('tu.last_active_at')->limit(500)->pluck('tu.id')->all();
         $scores = collect($this->compatibility->between($me, $ids))->sortByDesc('score')->take($me->tier()->can('picks'));
         $cards = Cards::for($me, $scores->keys()->all());
 
@@ -87,20 +87,21 @@ class DiscoveryController
     public function person(Request $request, string $id)
     {
         $me = $request->user();
-        $matched = self::assertKnown($me, $id);
+        $pair = self::assertKnown($me, $id);
 
-        return [...Cards::for($me, [$id], $matched)[$id], 'compatibility' => $this->shape($me, $this->compatibility->between($me, [$id])[$id])];
+        return [...Cards::for($me, [$id], $pair?->mutual ? [$id] : [])[$id], 'compatibility' => $this->shape($me, $this->compatibility->between($me, [$id])[$id])];
     }
 
-    /** @return bool whether they have matched */
-    public static function assertKnown(User $me, string $id): bool
+    /** @return ?PairMatch their open conversation, if they have one */
+    public static function assertKnown(User $me, string $id): ?PairMatch
     {
-        $matched = PairMatch::between($me->id, $id)?->ended_at === null && PairMatch::between($me->id, $id) !== null;
-        if (! $matched && ! Visible::to($me)->where('tu.id', $id)->exists()) {
+        $pair = PairMatch::between($me->id, $id);
+        $pair = $pair?->ended_at ? null : $pair;
+        if (! $pair && ! Visible::to($me)->where('tu.id', $id)->exists()) {
             throw ApiError::notFound();
         }
 
-        return $matched;
+        return $pair;
     }
 
     /**

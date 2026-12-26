@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noble/core/api.dart';
 import 'package:noble/core/fa.dart';
+import 'package:noble/core/realtime.dart';
 import 'package:noble/core/state.dart';
 import 'package:noble/features/chat.dart';
 import 'package:noble/main.dart';
@@ -82,5 +83,26 @@ void main() {
     expect(find.text('کد درست نیست.'), findsOneWidget);
     expect(api.signedIn, isFalse);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the first message opens a conversation, the next ones go into it', (tester) async {
+    final sent = <Json>[];
+    final server = FakeServer((o) {
+      if (o.method == 'POST' && o.path.endsWith('/messages')) {
+        sent.insert(0, {'id': sent.length + 1, 'client_id': o.data['client_id'], 'mine': true, 'body': o.data['body'], 'image': null, 'created_at': '2026-12-26T12:00:00Z', 'flags': <String>[], 'read': false});
+        return (201, o.path.startsWith('/people/') ? {'conversation_id': 'c1', 'message': sent.first} : sent.first);
+      }
+      return (200, o.path == '/conversations/c1/messages' ? {'messages': sent, 'more': false} : o.path == '/discover' ? {'people': <Json>[]} : o.path == '/me' ? {'id': 'me'} : <Json>[]);
+    });
+    final person = Person({'id': 'p1', 'name': 'سارا', 'age': 28, 'photos': <String>[], 'interests': <String>[], 'prompts': <Json>[]});
+    await tester.pumpWidget(ProviderScope(retry: (_, _) => null, overrides: [apiProvider.overrideWithValue(apiWith(server)), realtimeProvider.overrideWithValue(null)], child: MaterialApp(home: ChatPage(id: null, person: person))));
+    for (final text in ['سلام', 'خوبی؟']) {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text(text), findsOneWidget);
+    }
+    expect([for (final o in server.asked) if (o.method == 'POST' && o.path.endsWith('/messages')) o.path], ['/people/p1/messages', '/conversations/c1/messages']);
   });
 }

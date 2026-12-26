@@ -12,10 +12,10 @@ class Cards
 {
     /**
      * @param  list<string>  $ids
-     * @param  bool  $reveal  private photos are clear only between people who have matched
+     * @param  list<string>  $reveal  whose private photos are clear: only people who have liked each other
      * @return Collection<string, array>
      */
-    public static function for(User $viewer, array $ids, bool $reveal = false): Collection
+    public static function for(User $viewer, array $ids, array $reveal = []): Collection
     {
         $photos = Photo::whereIn('user_id', $ids)->where('status', 'approved')->orderBy('position')->get()->groupBy('user_id');
         $interests = DB::table('profile_interests')->whereIn('user_id', $ids)->get()->groupBy('user_id');
@@ -25,7 +25,7 @@ class Cards
             ->select('p.*', 'u.birth_date', 'u.last_active_at')
             ->selectRaw('st_distance(c.point, (select point from cities where id = ?)) / 1000 as km', [$viewer->profile?->city_id])
             ->get()->keyBy('user_id')->map(function ($p) use ($photos, $interests, $reveal) {
-                $blurred = $p->private_photos && ! $reveal;
+                $blurred = $p->private_photos && ! in_array($p->user_id, $reveal, true);
 
                 return [
                     'id' => $p->user_id, 'name' => $p->name, 'age' => Carbon::parse($p->birth_date)->age, 'gender' => $p->gender, 'intent' => $p->intent,

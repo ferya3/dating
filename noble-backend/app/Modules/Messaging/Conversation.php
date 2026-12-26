@@ -26,7 +26,14 @@ class Conversation extends Model
         return $this->hasMany(Message::class);
     }
 
-    /** The conversation, if this person is in it and the match has not ended. */
+    public static function start(string $a, string $b, bool $mutual, ?string $by = null): self
+    {
+        $match = PairMatch::create(['user_a' => min($a, $b), 'user_b' => max($a, $b), 'mutual' => $mutual]);
+
+        return self::create(['match_id' => $match->id, 'started_by' => $by]);
+    }
+
+    /** The conversation, if this person is in it and it has not ended. */
     public static function openFor(User $user, string $id): self
     {
         return self::whereKey($id)->whereHas('match', fn ($q) => $q->whereNull('ended_at')->where(fn ($x) => $x->where('user_a', $user->id)->orWhere('user_b', $user->id)))

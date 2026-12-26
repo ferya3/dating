@@ -59,11 +59,16 @@ class LikeController
 
                 return null;
             }
-            if (PairMatch::between($me->id, $them)) {
-                return null; // ended before: it does not come back by itself
+            $match = PairMatch::between($me->id, $them);
+            if ($match?->ended_at) {
+                return null; // it does not come back by itself
             }
-            $match = PairMatch::create(['user_a' => min($me->id, $them), 'user_b' => max($me->id, $them)]);
-            $conversation = Conversation::create(['match_id' => $match->id]);
+            if ($match) {
+                $match->update(['mutual' => true]); // they were already talking
+                $conversation = $match->conversation;
+            } else {
+                $conversation = Conversation::start($me->id, $them, mutual: true);
+            }
             // Notes sent with the likes become the first messages, oldest first.
             foreach ([[$them, $theirs->note], [$me->id, $note]] as [$from, $body]) {
                 if ($body) {
@@ -72,7 +77,7 @@ class LikeController
             }
             Notify::send($them, 'match', ['conversation_id' => $conversation->id]);
 
-            return ['conversation_id' => $conversation->id, 'person' => Cards::for($me, [$them], true)[$them]];
+            return ['conversation_id' => $conversation->id, 'person' => Cards::for($me, [$them], [$them])[$them]];
         });
 
         return ['match' => $match, 'likes_left' => self::left($me)];

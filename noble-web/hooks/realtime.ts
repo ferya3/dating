@@ -21,15 +21,18 @@ export function useRealtime() {
     const tls = process.env.NEXT_PUBLIC_REVERB_SCHEME === "https";
     const port = Number(process.env.NEXT_PUBLIC_REVERB_PORT ?? 8080);
     const socket = new Pusher(key, { cluster: "", wsHost: process.env.NEXT_PUBLIC_REVERB_HOST ?? "localhost", wsPort: port, wssPort: port, forceTLS: tls, enabledTransports: ["ws", "wss"], channelAuthorization: { endpoint: "/api/broadcasting/auth", transport: "ajax" } });
-    socket.subscribe(`private-user.${id}`).bind_global((type: string, data: Parameters<Listener>[1]) => {
+    const channel = socket.subscribe(`private-user.${id}`);
+    channel.bind_global((type: string, data: Parameters<Listener>[1]) => {
       const stale = (...keys: string[]) => keys.forEach((k) => client.invalidateQueries({ queryKey: [k] }));
       if (type === "message" || type === "ended") stale("conversations");
       if ((type === "message" || type === "read") && data.conversation_id) client.invalidateQueries({ queryKey: ["messages", data.conversation_id] });
       if (type === "notification") stale("likes", "conversations", "me", "news");
       listeners.forEach((l) => l(type, data ?? {}));
     });
-    // Whatever happened while we were away.
-    socket.connection.bind("connected", () => client.invalidateQueries({ queryKey: ["conversations"] }));
-    return () => socket.disconnect();
+    // Look again after every connection, and every few seconds for as long as there is none: some networks block sockets.
+    const sync = () => ["conversations", "messages"].forEach((k) => client.invalidateQueries({ queryKey: [k] }));
+    channel.bind("pusher:subscription_succeeded", sync);
+    const look = setInterval(() => { if (!channel.subscribed && !document.hidden) sync(); }, 5000);
+    return () => { clearInterval(look); socket.disconnect(); };
   }, [id, key, client]);
 }

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-/** `match` is a reserved word in PHP. */
+/** Two people with a conversation. `mutual` says whether both have liked each other. (`match` is a reserved word in PHP.) */
 class PairMatch extends Model
 {
     use HasUuids;
@@ -16,7 +16,7 @@ class PairMatch extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['ended_at' => 'datetime'];
+    protected $casts = ['ended_at' => 'datetime', 'mutual' => 'boolean'];
 
     public static function between(string $a, string $b): ?self
     {

@@ -57,6 +57,7 @@ Route::prefix('v1')->group(function () {
             Route::post('likes/rewind', [LikeController::class, 'rewind']);
             Route::get('likes', [LikeController::class, 'received']);
 
+            Route::post('people/{id}/messages', [ConversationController::class, 'write'])->whereUuid('id')->middleware('throttle:messages');
             Route::get('conversations', [ConversationController::class, 'index']);
             Route::prefix('conversations/{id}')->whereUuid('id')->group(function () {
                 Route::get('messages', [ConversationController::class, 'messages']);

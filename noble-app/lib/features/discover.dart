@@ -26,13 +26,6 @@ class _DiscoverTabState extends ConsumerState<DiscoverTab> {
   bool busy = false;
   void drop(Person p) => ref.read(deckProvider.notifier).drop(p.id);
 
-  Future<void> message(Person p) async {
-    if (await likeWithNote(context, ref, p) && mounted) {
-      drop(p);
-      tell(context, 'پیامت کنار پسندت به ${p.name} رسید. اگر او هم بپسندد، گفتگو باز می‌شود.');
-    }
-  }
-
   Future<void> pass(Person p) async {
     if (busy) return;
     setState(() => busy = true);
@@ -91,7 +84,7 @@ class _DiscoverTabState extends ConsumerState<DiscoverTab> {
                     final list = people(d['people']);
                     if (d['reason'] == 'hidden') return Blank('پروفایلت پنهان است', note: 'تا وقتی پنهانی، نه دیده می‌شوی و نه کسی را می‌بینی.', action: 'تنظیمات حریم خصوصی', onAction: () => go(context, const SettingsPage()));
                     if (list.isEmpty) return Blank('فعلاً کس دیگری نیست', note: 'فیلترهایت را کمی بازتر کن، یا فردا دوباره سر بزن.', action: 'تغییر فیلترها', onAction: () => go(context, const FiltersPage()));
-                    return Carousel(list, builder: (p, near) => PersonCard(p, near: near, onOpen: () => openPerson(context, ref, p, () => drop(p)), onMessage: () => message(p), onPass: busy ? null : () => pass(p)));
+                    return Carousel(list, builder: (p, near) => PersonCard(p, near: near, onOpen: () => openPerson(context, ref, p, () => drop(p)), onMessage: () => openChat(context, ref, p), onPass: busy ? null : () => pass(p)));
                   })),
                   if (talks.isEmpty) const SizedBox(height: 16) else SizedBox(height: 146, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Padding(padding: const EdgeInsets.fromLTRB(20, 6, 20, 2), child: Semantics(button: true, child: InkWell(onTap: widget.onMessages, child: Text('پیام‌ها', style: display(25))))),

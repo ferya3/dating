@@ -115,7 +115,7 @@ class MessagesTab extends ConsumerWidget {
         void open(Json c) => go(context, ChatPage(id: c['id'], person: Person(c['person'])));
         final fresh = all.where((c) => c['last'] == null), talks = all.where((c) => c['last'] != null);
         return Sheetless(title: 'پیام', onRefresh: () => ref.refresh(conversationsProvider.future), children: [
-          if (all.isEmpty) ...[const SizedBox(height: 60), Blank('هنوز گفتگویی نداری', note: 'وقتی دو نفر هم را بپسندند، گفتگو این‌جا باز می‌شود.', action: 'دیدن آدم‌ها', onAction: onDiscover)],
+          if (all.isEmpty) ...[const SizedBox(height: 60), Blank('هنوز گفتگویی نداری', note: 'در پروفایل هر کسی «پیام» را بزن و شروع کن.', action: 'دیدن آدم‌ها', onAction: onDiscover)],
           if (fresh.isNotEmpty) ...[
             Text('تازه آشنا شدید', style: display(24)), const SizedBox(height: 10),
             SizedBox(height: 116, child: ListView(scrollDirection: Axis.horizontal, children: [for (final c in fresh) Padding(padding: const EdgeInsetsDirectional.only(end: 16), child: InkWell(onTap: () => open(c), child: Column(children: [Avatar(Person(c['person']).photos.firstOrNull, size: 78), Text(c['person']['name'], style: const TextStyle(fontSize: 13))])))])), const SizedBox(height: 14),

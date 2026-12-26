@@ -50,6 +50,12 @@ Future<void> _matched(BuildContext context, Json match) async {
   if (chat == true && context.mounted) go(context, ChatPage(id: match['conversation_id'], person: p));
 }
 
+/// Straight to the conversation, whether or not there is one yet.
+void openChat(BuildContext context, WidgetRef ref, Person p) {
+  final known = (ref.read(conversationsProvider).value ?? const <Json>[]).where((c) => c['person']['id'] == p.id).firstOrNull;
+  go(context, ChatPage(id: known?['id'], person: p));
+}
+
 /// Asks for an optional first line, then likes. Returns true when done.
 Future<bool> likeWithNote(BuildContext context, WidgetRef ref, Person p) async {
   final note = await openSheet<String>(context, title: 'پسندیدن ${p.name}', builder: (_) => _LikeForm(p));
@@ -82,14 +88,15 @@ class _LikeFormState extends State<_LikeForm> {
 /// A profile opened from a grid. Someone who has already liked you is answered in one tap.
 Future<void> openPerson(BuildContext context, WidgetRef ref, Person p, VoidCallback onDone) => openSheet(context, title: p.name, tall: true, builder: (sheet) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 18, children: [
       Row(spacing: 10, children: [
-        Expanded(flex: 3, child: Btn(p.likedMe ? 'من هم پسندیدم' : 'پسندیدن', icon: Icons.favorite_outline_rounded, onTap: () async {
+        Expanded(child: Btn('پیام', icon: Icons.chat_bubble_outline_rounded, onTap: () { Navigator.pop(sheet); openChat(context, ref, p); })),
+        Expanded(child: Btn(p.likedMe ? 'من هم' : 'پسندیدن', icon: Icons.favorite_outline_rounded, tone: Tone.line, onTap: () async {
           Navigator.pop(sheet);
           if (p.likedMe ? await swipe(context, ref, p, 'like') : await likeWithNote(context, ref, p)) onDone();
         })),
-        Expanded(flex: 2, child: Btn('نه، ممنون', tone: Tone.line, onTap: () async {
+        RoundBtn('رد شدن از ${p.name}', Icons.thumb_down_outlined, onTap: () async {
           Navigator.pop(sheet);
           if (await swipe(context, ref, p, 'pass')) onDone();
-        })),
+        }),
       ]),
       AspectRatio(aspectRatio: 4 / 5, child: Hero45(p, menu: () { Navigator.pop(sheet); openSafety(context, ref, p, onGone: onDone); })),
       if ((p.note ?? '').isNotEmpty) Cream(child: Text(p.note!, style: display(25, color: C.cream))),

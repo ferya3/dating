@@ -87,4 +87,63 @@ class MessagingTest extends TestCase
         $auth($me->id)->assertOk()->assertJsonStructure(['auth']);
         $auth($him->id)->assertStatus(403);
     }
+
+    private function write($from, $to, string $body = 'سلام', array $more = [])
+    {
+        return $this->as($from)->postJson("/api/v1/people/{$to->id}/messages", ['body' => $body, 'client_id' => fake()->uuid(), ...$more]);
+    }
+
+    public function test_anyone_visible_can_be_written_to_without_a_like(): void
+    {
+        Event::fake([UserEvent::class]);
+        [$me, $him] = [$this->member(), $this->man()];
+        $id = $this->write($me, $him)->assertStatus(201)->assertJsonPath('message.body', 'سلام')->json('conversation_id');
+        Event::assertDispatched(UserEvent::class, fn ($e) => $e->broadcastAs() === 'message' && $e->broadcastOn()->name === "private-user.{$him->id}");
+        $this->as($him)->getJson('/api/v1/conversations')->assertJsonPath('0.id', $id)->assertJsonPath('0.unread', 1);
+        // The answer, and even a second "first" message, land in the same conversation.
+        $this->as($him)->postJson("/api/v1/conversations/$id/messages", ['body' => 'سلام!', 'client_id' => fake()->uuid()])->assertStatus(201);
+        $this->write($him, $me)->assertStatus(201)->assertJsonPath('conversation_id', $id);
+        $this->assertSame([], $this->as($me)->getJson('/api/v1/discover')->json('people'));
+    }
+
+    public function test_a_retried_first_message_is_one_message(): void
+    {
+        [$me, $him] = [$this->member(), $this->man()];
+        $again = ['client_id' => fake()->uuid()];
+        $first = $this->write($me, $him, 'سلام', $again)->json('message.id');
+        $this->write($me, $him, 'سلام', $again)->assertStatus(201)->assertJsonPath('message.id', $first);
+        $this->assertSame(1, DB::table('messages')->count());
+    }
+
+    public function test_a_message_alone_does_not_uncover_private_photos(): void
+    {
+        [$me, $him] = [$this->member(), $this->man(['private_photos' => true])];
+        $id = $this->write($me, $him)->json('conversation_id');
+        $this->as($me)->getJson('/api/v1/conversations')->assertJsonPath('0.person.blurred', true);
+        $this->as($me)->getJson("/api/v1/people/{$him->id}")->assertJsonPath('blurred', true);
+        // Liking each other does, and keeps the conversation they have.
+        $this->assertSame($id, $this->match($me, $him));
+        $this->as($me)->getJson('/api/v1/conversations')->assertJsonPath('0.person.blurred', false);
+        $this->as($me)->getJson("/api/v1/people/{$him->id}")->assertJsonPath('blurred', false);
+    }
+
+    public function test_first_messages_have_limits(): void
+    {
+        config(['noble.new_conversations_per_day' => 2]);
+        $me = $this->member();
+        [$blocked, $hidden, $a, $b, $c] = [$this->man(), $this->man(['hidden' => true]), $this->man(), $this->man(), $this->man()];
+        $this->as($blocked)->postJson('/api/v1/blocks', ['user_id' => $me->id])->assertNoContent();
+        $this->write($me, $blocked)->assertStatus(404);
+        $this->write($me, $hidden)->assertStatus(404);
+        $this->write($me, $a, 'یه مبلغ کارت به کارت کن')->assertStatus(409)->assertJsonPath('code', 'confirm');
+        $this->assertSame(0, DB::table('conversations')->count());
+        $id = $this->write($me, $a)->json('conversation_id');
+        $this->write($me, $b)->assertStatus(201);
+        $this->write($me, $c)->assertStatus(422)->assertJsonPath('code', 'too_many_new');
+        $this->write($me, $a)->assertStatus(201); // not a new one
+        $this->as($a)->deleteJson("/api/v1/conversations/$id")->assertNoContent();
+        $this->write($me, $a)->assertStatus(409)->assertJsonPath('code', 'ended');
+        $c->update(['status' => 'limited']);
+        $this->write($c, $me)->assertStatus(422)->assertJsonPath('code', 'limited');
+    }
 }

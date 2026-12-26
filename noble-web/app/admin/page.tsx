@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { ask, tell } from "@/components/dialog";
 import { Button, cx, Field, Mark, State } from "@/components/ui";
+import { useMe } from "@/hooks/data";
 import { api, ApiError, errorText, media } from "@/services/api";
 import { digits, fa, money, when } from "@/services/fa";
 
@@ -17,7 +18,8 @@ export default function Admin() {
   const [tab, setTab] = useState("photos");
   if (stats.isPending) return <State busy />;
   if (stats.error instanceof ApiError && stats.error.code === "totp") return <Totp onDone={() => stats.refetch()} />;
-  if (stats.isError) return <State title="دسترسی نداری" note={errorText(stats.error)}><Link className="text-accent underline" href="/">صفحه‌ی اصلی</Link></State>;
+  if (stats.error instanceof ApiError && [401, 404].includes(stats.error.status)) return <NotStaff />;
+  if (stats.isError) return <State title="بارگذاری نشد" note={errorText(stats.error)}><Button onClick={() => stats.refetch()}>تلاش دوباره</Button></State>;
   const s = stats.data;
   const tabs: [string, string, number?][] = [["photos", "عکس‌ها", s.queue.photos], ["stories", "استوری‌ها", s.queue.stories], ["verifications", "سلفی‌ها", s.queue.verifications], ["reports", "گزارش‌ها", s.queue.reports], ["members", "اعضا"], ["actions", "سوابق"]];
   return (
@@ -28,6 +30,16 @@ export default function Admin() {
       {tab === "photos" ? <Photos key="p" name="photos" /> : tab === "stories" ? <Photos key="s" name="stories" /> : tab === "verifications" ? <Verifications /> : tab === "reports" ? <Reports /> : tab === "members" ? <Members /> : <Actions />}
     </main>
   );
+}
+
+/** Says which account this is: nearly always the panel was opened with another number than the one given access. */
+function NotStaff() {
+  const client = useQueryClient();
+  const me = useMe();
+  const leave = async () => { await api("POST", "/auth/logout").catch(() => {}); client.clear(); location.assign("/login"); };
+  if (me.isPending) return <State busy />;
+  const id = me.data?.phone ?? me.data?.email;
+  return <State title={id ? "این حساب ادمین نیست" : "اول وارد شو"} note={id ? <>الان با <bdi dir="ltr">{id}</bdi> وارد شده‌ای. با شماره یا ایمیلی وارد شو که دسترسی ادمین گرفته است.</> : "با شماره یا ایمیل ادمین وارد شو و دوباره همین صفحه را باز کن."}><Button onClick={leave}>{id ? "خروج و ورود با حساب دیگر" : "ورود"}</Button></State>;
 }
 
 function Totp({ onDone }: { onDone: () => void }) {

@@ -13,6 +13,18 @@ use Tests\TestCase;
 
 class TrustAndMoneyTest extends TestCase
 {
+    public function test_the_staff_command_points_out_a_wrong_number_and_can_take_access_back(): void
+    {
+        $me = $this->member();
+        $this->as($me)->getJson('/api/v1/admin/stats')->assertNotFound();
+        $this->artisan('noble:staff', ['identifier' => '09350000000', '--admin' => true])->expectsOutputToContain('Nobody has signed up')->assertSuccessful();
+        $this->as($me)->getJson('/api/v1/admin/stats')->assertNotFound();
+        $this->artisan('noble:staff', ['identifier' => $me->phone, '--admin' => true])->expectsOutputToContain($me->profile->name)->assertSuccessful();
+        $this->as($me->fresh())->getJson('/api/v1/admin/stats')->assertForbidden()->assertJsonPath('code', 'totp');
+        $this->artisan('noble:staff', ['identifier' => $me->phone, '--remove' => true])->assertSuccessful();
+        $this->as($me->fresh())->getJson('/api/v1/admin/stats')->assertNotFound();
+    }
+
     private function staff(): User
     {
         $secret = Totp::secret();

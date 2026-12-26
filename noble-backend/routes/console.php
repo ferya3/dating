@@ -9,11 +9,22 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('noble:staff {identifier} {--admin}', function (string $identifier) {
+Artisan::command('noble:staff {identifier} {--admin} {--remove}', function (string $identifier) {
     $id = Identifier::parse($identifier) ?? $this->fail('Not a phone number or email.');
+    if ($this->option('remove')) {
+        $user = User::where("{$id->kind}_hash", $id->hash())->first() ?? $this->fail('There is no account with this phone number or email.');
+        $user->update(['role' => 'member', 'totp_secret' => null]);
+        $user->tokens()->update(['admin_until' => null]);
+        $this->info('Done. This account no longer has access to the panel.');
+
+        return;
+    }
     $user = User::firstOrCreate(["{$id->kind}_hash" => $id->hash()], [$id->kind => $id->value]);
     $secret = Totp::secret();
     $user->update(['role' => $this->option('admin') ? 'admin' : 'moderator', 'totp_secret' => $secret, 'totp_last_step' => 0]);
+    // A wrong number would otherwise go unnoticed: it makes a new, empty account and the panel stays shut.
+    $name = $user->profile?->name;
+    $name ? $this->info("Account: $name ({$id->hint()})") : $this->warn("Nobody has signed up with this number or email yet ({$id->hint()}). Check that it is the one you sign in with.");
     $this->info('Done. Add this key to an authenticator app; it is shown only once:');
     $this->line($secret);
 })->purpose('Give someone access to the moderation panel');

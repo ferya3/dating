@@ -78,7 +78,7 @@ export function Toggle({ title, note, checked, onChange }: { title: string; note
 }
 export const Tag = ({ children, accent }: { children: ReactNode; accent?: boolean }) => <span className={cx("inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-sm", accent ? "border-accent/50 text-accent" : "border-line text-cream/90")}>{children}</span>;
 export const Panel = ({ title, children }: { title?: string; children: ReactNode }) => <section>{title && <h2 className="mb-1 text-2xl">{title}</h2>}<div className="divide-y divide-line border-y border-line">{children}</div></section>;
-export function State({ title, note, children, busy }: { title?: string; note?: string; children?: ReactNode; busy?: boolean }) {
+export function State({ title, note, children, busy }: { title?: string; note?: ReactNode; children?: ReactNode; busy?: boolean }) {
   if (busy) return <div className="grid min-h-[55dvh] place-items-center"><LoaderCircle className="size-8 animate-spin text-accent" aria-label="در حال بارگذاری" /></div>;
   return <div className="mx-auto grid min-h-[55dvh] max-w-sm content-center justify-items-center gap-3 text-center"><Mark size={52} /><h2 className="mt-2 text-3xl">{title}</h2>{note && <p className="text-dim">{note}</p>}{children && <div className="mt-3">{children}</div>}</div>;
 }

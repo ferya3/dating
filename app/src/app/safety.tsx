@@ -1,7 +1,8 @@
 import { Linking, View } from 'react-native';
 import { router } from 'expo-router';
 import { useMe } from '@/lib/session';
-import { Icon, Notice, Page, Row, tell, Txt } from '@/ui/kit';
+import { Glass } from '@/ui/glass';
+import { Group, Icon, Notice, Page, Row, tell, Txt } from '@/ui/kit';
 import { fa } from '@/lib/fa';
 
 const call = (n: string) => () => Linking.openURL(`tel:${n}`).catch(() => tell('تماس برقرار نشد', `شماره را خودت بگیر: ${fa(n)}`));
@@ -14,15 +15,15 @@ export default function Safety() {
   const { data: me } = useMe();
   return (
     <Page title="ایمنی و کمک فوری">
-      <View><Txt kind="heading">تماس فوری (داخل ایران)</Txt>
+      <Group title="تماس فوری (داخل ایران)">
         <Row danger icon="call-outline" title="۱۱۰ پلیس" onPress={call('110')} /><Row danger icon="call-outline" title="۱۱۵ اورژانس" onPress={call('115')} />
         <Row danger icon="call-outline" title="۱۲۳ اورژانس اجتماعی" note="خشونت، آزار، بحران شخصی" onPress={call('123')} /><Row icon="call-outline" title="۰۹۶۳۸۰ پلیس فتا" note="اخاذی و جرم اینترنتی" onPress={call('096380')} />
-      </View>
+      </Group>
       <Txt kind="small" color="dim">در اروپا و ترکیه ۱۱۲، در آمریکا و کانادا ۹۱۱، در امارات ۹۹۹، در استرالیا ۰۰۰.</Txt>
-      {me?.profile && <Row icon="calendar-outline" title="خبر دادن قرار به یک دوست" onPress={() => router.push('/date-plan')} />}
+      {me?.profile && <Group><Row icon="calendar-outline" title="خبر دادن قرار به یک دوست" onPress={() => router.push('/date-plan')} /></Group>}
       {blocks.map(([title, items]) => (
-        <View key={title} style={{ gap: 10 }}><Txt kind="heading">{title}</Txt>
-          {items.map((t) => <View key={t} style={{ flexDirection: 'row', gap: 10 }}><View style={{ paddingTop: 5 }}><Icon name="checkmark-circle-outline" size={18} color="teal" /></View><Txt style={{ flex: 1 }}>{t}</Txt></View>)}</View>))}
+        <Glass key={title} radius={28} style={{ padding: 22, gap: 12 }}><Txt kind="heading">{title}</Txt>
+          {items.map((t) => <View key={t} style={{ flexDirection: 'row', gap: 10 }}><View style={{ paddingTop: 5 }}><Icon name="checkmark-circle" size={18} color="red" /></View><Txt style={{ flex: 1 }}>{t}</Txt></View>)}</Glass>))}
       <Notice>برای گزارش یا مسدود کردن کسی، منوی سه‌نقطه را بالای پروفایل یا گفتگویش بزن.</Notice>
     </Page>
   );

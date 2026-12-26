@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { Glass } from '@/ui/glass';
 import { Choices, Page, Txt } from '@/ui/kit';
 
 // Drafts that match what the software does. A lawyer must review them before release.
@@ -32,7 +32,7 @@ export default function Legal() {
   return (
     <Page title={doc === 'terms' ? 'قوانین' : 'حریم خصوصی'}>
       <Choices options={[{ id: 'terms', label: 'قوانین' }, { id: 'privacy', label: 'حریم خصوصی' }]} value={[doc]} onChange={setDoc} />
-      {docs[doc]!.map(([title, body]) => <View key={title} style={{ gap: 4 }}><Txt kind="heading">{title}</Txt><Txt>{body}</Txt></View>)}
+      {docs[doc]!.map(([title, body]) => <Glass key={title} radius={24} style={{ padding: 20, gap: 6 }}><Txt kind="heading">{title}</Txt><Txt color="dim">{body}</Txt></Glass>)}
     </Page>
   );
 }

@@ -6,7 +6,8 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#070405",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.anar.dating",
@@ -25,7 +26,7 @@
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#A3123F",
+        "backgroundColor": "#070405",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
@@ -43,7 +44,7 @@
         "cameraPermission": "برای گرفتن سلفی تأیید هویت.",
         "microphonePermission": false
       }],
-      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#A3123F" }]
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#070405" }]
     ],
     "experiments": { "typedRoutes": false }
   }

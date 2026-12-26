@@ -5,7 +5,7 @@
 
 | پوشه | محتوا |
 |---|---|
-| `app/` | اپ موبایل: Expo SDK 58، React Native، TypeScript، راست‌چین، تاریخ شمسی، حالت روشن و تیره |
+| `app/` | اپ موبایل: Expo SDK 58، React Native، TypeScript، راست‌چین، تاریخ شمسی، ظاهر شیشه‌ای مشکی و قرمز |
 | `server/` | سرور: Node 22، Fastify، PostgreSQL، WebSocket و پنل ناظر در `/admin` |
 | `SECURITY.md` | مدل تهدید، دفاع‌ها و محدودیت‌های شناخته‌شده |
 

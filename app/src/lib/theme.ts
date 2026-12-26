@@ -1,16 +1,14 @@
-import { useColorScheme } from 'react-native';
-
-/** Pomegranate: rind red to act, turquoise for trust and safety, tinted neutrals for everything else. */
-const light = {
-  bg: '#F8F4F6', card: '#FFFFFF', sunk: '#F0E8EC', ink: '#25121C', dim: '#73606A', line: '#E5DAE0',
-  red: '#A3123F', onRed: '#FFFFFF', redSoft: '#FBE3EA', teal: '#0B6E72', tealSoft: '#DBF0EF', warn: '#8A4B00', warnSoft: '#FCEBD3',
+/** Black and red, one theme. Surfaces are translucent white over black, so depth comes from light rather than from more colours. */
+const colors = {
+  bg: '#070405', solid: '#150D10',
+  glass: 'rgba(255,255,255,0.07)', glassStrong: 'rgba(255,255,255,0.13)', line: 'rgba(255,255,255,0.14)', hair: 'rgba(255,255,255,0.08)',
+  ink: '#FFF7F8', dim: '#B9A9AE',
+  /** red is for text and icons on black; fill is for surfaces that carry white text. */
+  red: '#FF5265', fill: '#DB1530', onRed: '#FFFFFF', redSoft: 'rgba(255,40,68,0.16)', redLine: 'rgba(255,82,101,0.45)',
 };
-const dark: typeof light = {
-  bg: '#170D12', card: '#24161D', sunk: '#31202A', ink: '#F7EDF2', dim: '#BCA4AF', line: '#402C36',
-  red: '#F07A9B', onRed: '#2B0713', redSoft: '#48192A', teal: '#62CBC9', tealSoft: '#143B3C', warn: '#F2B566', warnSoft: '#452F14',
-};
-export type Colors = typeof light;
-export const useColors = (): Colors => (useColorScheme() === 'dark' ? dark : light);
+export type Colors = typeof colors;
+export const useColors = (): Colors => colors;
+export const redGradient = ['#FF3A50', '#C40D28'] as const;
 
 export const font = {
   regular: 'Vazirmatn_400Regular', medium: 'Vazirmatn_500Medium', bold: 'Vazirmatn_700Bold', black: 'Vazirmatn_900Black',

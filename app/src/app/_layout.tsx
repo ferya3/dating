@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { I18nManager, Platform, View } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 import { useFonts, Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_700Bold, Vazirmatn_900Black } from '@expo-google-fonts/vazirmatn';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
@@ -10,13 +10,14 @@ import { LockGate } from '@/lib/lock';
 import { SessionProvider, useCatalog, useLive, useMe, useSession } from '@/lib/session';
 import { useColors } from '@/lib/theme';
 import { errorText } from '@/lib/api';
+import { Screen } from '@/ui/glass';
 import { DialogHost, State } from '@/ui/kit';
 
 export const unstable_settings = { initialRouteName: 'index' };
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // Built apps are RTL from app.json. This covers the development client; it takes effect on the next start.
 if (Platform.OS !== 'web') { I18nManager.allowRTL(true); I18nManager.forceRTL(true); }
-else if (typeof document !== 'undefined') { document.documentElement.dir = 'rtl'; document.documentElement.lang = 'fa'; }
+else if (typeof document !== 'undefined') { document.documentElement.dir = 'rtl'; document.documentElement.lang = 'fa'; document.documentElement.style.background = '#070405'; }
 
 export default function Root() {
   const [fonts, fontError] = useFonts({ Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_700Bold, Vazirmatn_900Black, ...Ionicons.font });
@@ -37,13 +38,13 @@ function Screens() {
   if (loading) {
     const error = catalog.error ?? me.error;
     return (
-      <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Screen>
         {error ? <State icon="cloud-offline-outline" title="به انار وصل نشدیم" note={errorText(error)} action={{ title: 'تلاش دوباره', onPress: () => { catalog.refetch(); if (signedIn) me.refetch(); } }} /> : <State busy />}
-      </View>);
+      </Screen>);
   }
   return (
     <>
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
         <Stack.Screen name="index" />
         <Stack.Protected guard={!signedIn} redirectTo={home}><Stack.Screen name="welcome" /><Stack.Screen name="login" /></Stack.Protected>

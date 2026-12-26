@@ -31,7 +31,7 @@ export function PhotoGrid() {
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 10 }}>
       {photos.map((p, i) => (
         <View key={p.id} style={{ width: '31%' }}>
-          <Photo path={p.url} radius={16} label={`عکس ${i + 1} تو`} />
+          <Photo path={p.url} radius={22} label={`عکس ${i + 1} تو`} />
           <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
             <IconButton size={44} name={i === 0 ? 'star' : 'star-outline'} label={i === 0 ? 'عکس اصلی' : 'عکس اصلی شود'} disabled={busy || i === 0} onPress={() => first(p.id)} />
             <IconButton size={44} name="trash-outline" label="حذف عکس" disabled={busy} onPress={() => remove(p.id)} />
@@ -40,7 +40,7 @@ export function PhotoGrid() {
         </View>))}
       {photos.length < 6 && (
         <Pressable accessibilityRole="button" accessibilityLabel="افزودن عکس" disabled={busy} onPress={add}
-          style={{ width: '31%', aspectRatio: 0.8, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.red, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+          style={{ width: '31%', aspectRatio: 0.8, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.redLine, backgroundColor: c.redSoft, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
           {busy ? <ActivityIndicator color={c.red} /> : <><Icon name="add" size={30} color="red" /><Txt kind="small" color="red">افزودن عکس</Txt></>}
         </Pressable>)}
     </View>

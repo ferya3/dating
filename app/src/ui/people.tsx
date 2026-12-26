@@ -6,7 +6,8 @@ import { api, errorText } from '@/lib/api';
 import { fa } from '@/lib/fa';
 import { useCatalog } from '@/lib/session';
 import type { Person } from '@/lib/types';
-import { ask, Button, Choices, Field, IconButton, Notice, Row, Sheet, tell, Txt } from './kit';
+import { ask, Button, Choices, Field, Group, IconButton, Notice, Row, Sheet, tell, Txt } from './kit';
+import { Appear } from './glass';
 import { Avatar } from './profile';
 
 export function LikeSheet({ open, name, about, busy, left, onClose, onSend }: { open: boolean; name: string; about: string; busy: boolean; left: number; onClose: () => void; onSend: (note: string) => void }) {
@@ -23,14 +24,14 @@ export function MatchSheet({ match, onClose }: { match: { id: string; person: Pe
   return (
     <Sheet open={!!match} onClose={onClose} title="هم را پسندیدید!">
       {match && <>
-        <View style={{ alignItems: 'center', gap: 10 }}><Avatar person={match.person} size={130} /><Txt center>حالا می‌توانی با {match.person.name} حرف بزنی.</Txt></View>
+        <View style={{ alignItems: 'center', gap: 10 }}><Appear><Avatar ring person={match.person} size={168} /></Appear><Txt center color="dim">حالا می‌توانی با {match.person.name} حرف بزنی.</Txt></View>
         <Button title="شروع گفتگو" onPress={() => { onClose(); router.push(`/chat/${match.id}`); }} /><Button tone="plain" title="بعداً" onPress={onClose} />
       </>}
     </Sheet>);
 }
 
 /** Block and report, reachable from every place a person appears. */
-export function PersonMenu({ person, onGone, matchId }: { person: Person; onGone: () => void; matchId?: string }) {
+export function PersonMenu({ person, onGone, matchId, glass }: { person: Person; onGone: () => void; matchId?: string; glass?: boolean }) {
   const qc = useQueryClient();
   const { data: catalog } = useCatalog();
   const [mode, setMode] = useState<'menu' | 'report' | null>(null);
@@ -52,13 +53,13 @@ export function PersonMenu({ person, onGone, matchId }: { person: Person; onGone
   };
   return (
     <>
-      <IconButton name="ellipsis-vertical" label={`گزینه‌های ${person.name}`} onPress={() => setMode('menu')} />
+      <IconButton tone={glass ? 'glass' : 'card'} size={46} name="ellipsis-horizontal" label={`گزینه‌های ${person.name}`} onPress={() => setMode('menu')} />
       <Sheet open={mode === 'menu'} onClose={() => setMode(null)} title={person.name}>
-        <View>
+        <Group>
           {matchId && <Row icon="unlink-outline" title="پایان دادن به آشنایی" note="گفتگو برای هردوتان بسته می‌شود." onPress={() => confirm('پایان آشنایی؟', 'گفتگو برای هردو بسته می‌شود و برنمی‌گردد.', 'پایان بده', () => api('DELETE', `/matches/${matchId}`))} />}
           <Row icon="ban-outline" danger title="مسدود کردن" note="دیگر همدیگر را نمی‌بینید. به او خبر نمی‌دهیم." onPress={() => confirm(`${person.name} مسدود شود؟`, 'دیگر همدیگر را نمی‌بینید و گفتگو بسته می‌شود. به او خبر نمی‌دهیم.', 'مسدود کن', () => api('POST', '/blocks', { userId: person.id }))} />
           <Row icon="flag-outline" danger title="گزارش و مسدود کردن" onPress={() => setMode('report')} />
-        </View>
+        </Group>
       </Sheet>
       <Sheet open={mode === 'report'} onClose={() => setMode(null)} title={`گزارش ${person.name}`}>
         {catalog && <Choices options={catalog.reportCategories} value={[category]} onChange={setCategory} />}

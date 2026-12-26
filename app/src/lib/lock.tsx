@@ -4,6 +4,7 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import * as ScreenCapture from 'expo-screen-capture';
 import { store } from './store';
 import { Button, Logo, Txt } from '../ui/kit';
+import { Ambient } from '../ui/glass';
 import { useColors } from './theme';
 
 const GRACE_MS = 30_000;
@@ -60,7 +61,7 @@ export function LockGate({ children }: PropsWithChildren) {
       {state !== 'open' && (
         // Covers rather than unmounts, so a half-written message survives.
         <View accessibilityViewIsModal style={{ position: 'absolute', inset: 0, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', gap: 24, padding: 32 }}>
-          <Logo size={88} />
+          <Ambient strong /><Logo size={112} />
           {state === 'locked' && <><Txt kind="title">انار قفل است</Txt><Button title="باز کردن" onPress={unlock} /></>}
         </View>
       )}

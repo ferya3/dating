@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Platform, Share, View } from 'react-native';
+import { Platform, Share } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import { api, clearSession, errorText } from '@/lib/api';
 import { fa } from '@/lib/fa';
 import { useMe, useSession } from '@/lib/session';
-import { ask, Button, Field, Page, Row, Sheet, tell, Txt } from '@/ui/kit';
+import { ask, Button, Field, Group, Page, Row, Sheet, tell, Txt } from '@/ui/kit';
 
 export default function Account() {
   const { signOut } = useSession();
@@ -32,12 +32,12 @@ export default function Account() {
   };
   return (
     <Page title="حساب و داده‌های من">
-      <View>
+      <Group>
         <Row icon="call-outline" title="شماره‌ی ورود" note={`\u2066${fa(me?.phone ?? '')}\u2069`} />
         <Row icon="download-outline" title="دریافت نسخه‌ی داده‌های من" note="پروفایل، پسندها و پیام‌هایی که نوشته‌ای" onPress={busy ? undefined : exportData} />
         <Row icon="log-out-outline" title="خروج از حساب" onPress={async () => { if (await ask({ title: 'خارج می‌شوی؟', yes: 'خروج' })) await signOut(); }} />
         <Row icon="trash-outline" danger title="حذف حساب" onPress={() => setDeleting(true)} />
-      </View>
+      </Group>
       <Sheet open={deleting} onClose={() => setDeleting(false)} title="حذف حساب">
         <Txt>پروفایل، عکس‌ها، پسندها، آشنایی‌ها و همه‌ی پیام‌هایت همین حالا پاک می‌شوند و برنمی‌گردند. اگر گزارشی درباره‌ات باز باشد، خود گزارش تا پایان بررسی می‌ماند.</Txt>
         <Txt color="dim">اگر فقط استراحت می‌خواهی، «پنهان کردن پروفایل» در حریم خصوصی کافی است.</Txt>

@@ -6,6 +6,7 @@ import { ageOf, fa, jalaliToIso, latin, MONTHS } from '@/lib/fa';
 import { useCatalog, useMe, useSession } from '@/lib/session';
 import { useColors } from '@/lib/theme';
 import { ask, Button, Choices, Field, Notice, Page, Picker, State, Txt } from '@/ui/kit';
+import { Screen } from '@/ui/glass';
 import { PhotoGrid } from '@/ui/photos';
 
 const titles = ['خودت را معرفی کن', 'دنبال چه هستی؟', 'چه چیزهایی دوست داری؟', 'یک جمله از خودت', 'عکس‌هایت'];
@@ -26,9 +27,9 @@ export default function Onboarding() {
   const age = birth ? ageOf(birth) : null;
 
   if (underage) return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <Screen>
       <State icon="time-outline" title="انار برای ۱۸ سال به بالا است" note="فعلاً نمی‌توانیم برایت حساب بسازیم. اگر کسی در اینترنت اذیتت می‌کند یا از تو عکس می‌خواهد، با ۱۲۳ (اورژانس اجتماعی) یا یک بزرگ‌تر مورد اعتماد حرف بزن." action={{ title: 'خروج', onPress: signOut }} />
-    </View>);
+    </Screen>);
 
   const ready = [
     f.name.trim().length >= 2 && age !== null && age >= 0 && age <= 100 && !!f.gender && !!f.city, !!f.seeking && !!f.intent, true, !f.prompt || !!f.answer.trim(), true][step];
@@ -59,7 +60,7 @@ export default function Onboarding() {
       {step === 0 && <Button tone="plain" title="خروج از این شماره" onPress={signOut} />}
     </>}>
       <View accessibilityLabel={`مرحله‌ی ${fa(step + 1)} از ۵`} style={{ flexDirection: 'row', gap: 6 }}>
-        {titles.map((t, i) => <View key={t} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: i <= step ? c.red : c.line }} />)}
+        {titles.map((t, i) => <View key={t} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: i <= step ? c.fill : c.glassStrong }} />)}
       </View>
       {step === 0 && <>
         <Field label="نام یا نام مستعار" value={f.name} onChangeText={(name) => set({ name })} count={30} hint="لازم نیست نام خانوادگی بنویسی." autoComplete="off" />

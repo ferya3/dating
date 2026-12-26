@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { api, errorText } from '@/lib/api';
 import { fa } from '@/lib/fa';
-import { Button, Field, IconButton, Notice, Page, Row, State, tell, Txt } from '@/ui/kit';
+import { Button, Field, Group, IconButton, Notice, Page, Row, State, tell, Txt } from '@/ui/kit';
 
 export default function HideFrom() {
   const q = useQuery({ queryKey: ['phone-blocks'], queryFn: () => api<{ id: string; hint: string }[]>('GET', '/me/phone-blocks') });
@@ -21,7 +20,7 @@ export default function HideFrom() {
       <Field label="شماره‌ی موبایل" value={phone} onChangeText={(v) => { setPhone(v); setError(undefined); }} ltr keyboardType="phone-pad" error={error} onSubmitEditing={add} />
       <Button title="پنهانم کن" busy={busy} disabled={phone.trim().length < 8} onPress={add} />
       <Notice>به دفترچه‌ی تلفنت دسترسی نمی‌گیریم. خود شماره‌ها ذخیره نمی‌شوند؛ فقط اثر رمزی و دو رقم آخرشان می‌ماند. نمی‌گوییم که آن شماره عضو هست یا نه.</Notice>
-      {q.isPending ? <State busy /> : <View>{q.data?.map((b) => <Row key={b.id} icon="eye-off-outline" title={`شماره‌ی پایان‌یافته به ${fa(b.hint)}`} right={<IconButton name="trash-outline" label={`حذف شماره‌ی پایان‌یافته به ${b.hint}`} onPress={() => remove(b.id)} />} />)}</View>}
+      {q.isPending ? <State busy /> : !!q.data?.length && <Group>{q.data.map((b) => <Row key={b.id} icon="eye-off-outline" title={`شماره‌ی پایان‌یافته به ${fa(b.hint)}`} right={<IconButton name="trash-outline" label={`حذف شماره‌ی پایان‌یافته به ${b.hint}`} onPress={() => remove(b.id)} />} />)}</Group>}
     </Page>
   );
 }

@@ -1,10 +1,8 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { ask, tell } from "@/components/dialog";
 import { Button, cx, Field, Mark, State } from "@/components/ui";
-import { useMe } from "@/hooks/data";
 import { api, ApiError, errorText, media } from "@/services/api";
 import { digits, fa, money, when } from "@/services/fa";
 
@@ -15,16 +13,17 @@ const STATUS: Record<string, string> = { active: "فعال", limited: "محدو�
 
 export default function Admin() {
   const stats = useQuery({ queryKey: ["admin", "stats"], queryFn: () => api<Stats>("GET", "/admin/stats"), refetchInterval: 60_000 });
+  const client = useQueryClient();
+  const leave = async () => { await api("POST", "/admin/logout").catch(() => {}); client.resetQueries({ queryKey: ["admin"] }); };
   const [tab, setTab] = useState("photos");
   if (stats.isPending) return <State busy />;
-  if (stats.error instanceof ApiError && stats.error.code === "totp") return <Totp onDone={() => stats.refetch()} />;
-  if (stats.error instanceof ApiError && [401, 404].includes(stats.error.status)) return <NotStaff />;
+  if (stats.error instanceof ApiError && stats.error.status === 401) return <Login onDone={() => stats.refetch()} />;
   if (stats.isError) return <State title="بارگذاری نشد" note={errorText(stats.error)}><Button onClick={() => stats.refetch()}>تلاش دوباره</Button></State>;
   const s = stats.data;
   const tabs: [string, string, number?][] = [["photos", "عکس‌ها", s.queue.photos], ["stories", "استوری‌ها", s.queue.stories], ["verifications", "سلفی‌ها", s.queue.verifications], ["reports", "گزارش‌ها", s.queue.reports], ["members", "اعضا"], ["actions", "سوابق"]];
   return (
     <main className="mx-auto max-w-6xl px-5 py-7">
-      <header className="mb-7 flex items-center gap-3"><Mark size={34} /><h1 className="grow text-4xl">پنل مدیریت</h1><Link href="/discover" className="text-dim hover:text-cream">برگشت به اپ</Link></header>
+      <header className="mb-7 flex items-center gap-3"><Mark size={34} /><h1 className="grow text-4xl">پنل مدیریت</h1><button type="button" className="min-h-11 text-dim hover:text-cream" onClick={leave}>خروج</button></header>
       <dl className="mb-7 flex flex-wrap gap-x-10 gap-y-4 border-y border-line py-5">{([["اعضا", fa(s.members)], ["تازه در این هفته", fa(s.new_week)], ["فعال در ۲۴ ساعت", fa(s.active_day)], ["آشنایی‌ها", fa(s.matches)], ["مشترک‌ها", fa(s.subscribers)], ["درآمد ۳۰ روز", money(s.revenue_month, s.currency)]] as const).map(([k, v]) => <div key={k}><dt className="text-sm text-dim">{k}</dt><dd className="text-2xl font-bold">{v}</dd></div>)}</dl>
       <div role="tablist" className="no-bar mb-6 flex gap-1 overflow-x-auto">{tabs.map(([id, label, n]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cx("min-h-11 shrink-0 rounded-xl px-5", tab === id ? "red-fill font-bold" : "text-dim hover:text-cream")}>{label}{!!n && ` (${fa(n)})`}</button>)}</div>
       {tab === "photos" ? <Photos key="p" name="photos" /> : tab === "stories" ? <Photos key="s" name="stories" /> : tab === "verifications" ? <Verifications /> : tab === "reports" ? <Reports /> : tab === "members" ? <Members /> : <Actions />}
@@ -32,21 +31,19 @@ export default function Admin() {
   );
 }
 
-/** Says which account this is: nearly always the panel was opened with another number than the one given access. */
-function NotStaff() {
-  const client = useQueryClient();
-  const me = useMe();
-  const leave = async () => { await api("POST", "/auth/logout").catch(() => {}); client.clear(); location.assign("/login"); };
-  if (me.isPending) return <State busy />;
-  const id = me.data?.phone ?? me.data?.email;
-  return <State title={id ? "این حساب ادمین نیست" : "اول وارد شو"} note={id ? <>الان با <bdi dir="ltr">{id}</bdi> وارد شده‌ای. با شماره یا ایمیلی وارد شو که دسترسی ادمین گرفته است.</> : "با شماره یا ایمیل ادمین وارد شو و دوباره همین صفحه را باز کن."}><Button onClick={leave}>{id ? "خروج و ورود با حساب دیگر" : "ورود"}</Button></State>;
-}
-
-function Totp({ onDone }: { onDone: () => void }) {
+/** Apart from the app: what `noble:staff` printed on the server, and the code of the moment. */
+function Login({ onDone }: { onDone: () => void }) {
+  const [id, setId] = useState("");
+  const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
-  const send = async () => { try { await api("POST", "/admin/confirm", { code }); onDone(); } catch (e) { setError(errorText(e)); setCode(""); } };
-  return <main className="mx-auto grid min-h-dvh max-w-sm content-center px-6"><form className="grid gap-5" onSubmit={(e) => { e.preventDefault(); send(); }}><Mark size={46} /><h1 className="text-4xl">ورود دومرحله‌ای</h1><Field label="کد برنامه‌ی تأیید (Authenticator)" dir="ltr" inputMode="numeric" autoComplete="one-time-code" autoFocus value={code} onChange={(e) => setCode(digits(e.target.value).replace(/\D/g, "").slice(0, 6))} error={error} /><Button type="submit" disabled={code.length < 6}>ادامه</Button></form></main>;
+  const [busy, setBusy] = useState(false);
+  const send = async () => { setBusy(true); setError(""); try { await api("POST", "/admin/login", { identifier: id, password, code }); onDone(); } catch (e) { setError(errorText(e)); setCode(""); } finally { setBusy(false); } };
+  return <main className="mx-auto grid min-h-dvh max-w-sm content-center px-6 py-10"><form className="grid gap-5" onSubmit={(e) => { e.preventDefault(); send(); }}><Mark size={46} /><h1 className="text-4xl">ورود به پنل مدیریت</h1>
+    <Field label="شماره یا ایمیل مدیر" dir="ltr" autoComplete="username" autoFocus value={id} onChange={(e) => setId(e.target.value)} />
+    <Field label="رمز پنل" dir="ltr" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+    <Field label="کد Google Authenticator" dir="ltr" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(digits(e.target.value).replace(/\D/g, "").slice(0, 6))} error={error} />
+    <Button type="submit" busy={busy} disabled={!id.trim() || !password || code.length < 6}>ورود</Button></form></main>;
 }
 
 function useQueue<T>(name: string) {

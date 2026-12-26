@@ -2,6 +2,7 @@
 
 namespace App\Modules\Moderation;
 
+use App\Modules\Authentication\Users;
 use App\Modules\Notifications\Notify;
 use App\Modules\Payments\Payment;
 use App\Modules\Profiles\Photo;
@@ -10,28 +11,47 @@ use App\Modules\Users\User;
 use App\Shared\ApiError;
 use App\Shared\Identifier;
 use App\Shared\Images;
+use App\Shared\Text;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class AdminController
 {
-    public function confirm(Request $request)
+    /** Apart from the app: a password of its own and a code from the authenticator, no text message. */
+    public function login(Request $request)
     {
-        $code = $request->validate(['code' => 'required|digits:6'])['code'];
-        $ok = DB::transaction(function () use ($request, $code) {
-            $user = User::lockForUpdate()->find($request->user()->id);
-            $step = $user->totp_secret ? Totp::check($user->totp_secret, $code, $user->totp_last_step) : null;
+        $in = $request->validate(['identifier' => 'required|string|max:190', 'password' => 'required|string|max:100', 'code' => 'required|string|max:20']);
+        $id = Identifier::parseOrFail($in['identifier']);
+        $user = User::whereIn('role', ['moderator', 'admin'])->where("{$id->kind}_hash", $id->hash())->whereNotNull('panel_password')->first();
+        // Compared even when there is nobody, so the time taken does not tell who is on the staff.
+        $right = Hash::check(strtolower(preg_replace('/[\s-]/', '', $in['password'])), $user->panel_password ?? self::nobody());
+        if (! $user || ! $right) {
+            throw new ApiError(422, 'wrong_password', 'شماره یا رمز پنل درست نیست.');
+        }
+        $ok = DB::transaction(function () use ($user, $in) {
+            $user = User::lockForUpdate()->find($user->id);
+            $step = Totp::check($user->totp_secret, preg_replace('/\D/', '', Text::normalize($in['code'])), $user->totp_last_step);
             $step && $user->update(['totp_last_step' => $step]);
 
             return $step !== null;
         });
         if (! $ok) {
-            throw new ApiError(422, 'wrong_code', 'کد درست نیست.');
+            throw new ApiError(422, 'wrong_code', 'رمز درست است، ولی کد Google Authenticator درست نیست یا یک بار استفاده شده. کد بعدی را بزن.');
         }
-        $request->user()->currentAccessToken()->forceFill(['admin_until' => now()->addHours(8)])->save();
-        $this->did($request, 'admin_signed_in');
+        Users::assertAllowed($user);
+        $token = $user->createToken('پنل مدیریت', ['panel'], now()->addHours(8));
+        $token->accessToken->forceFill(['admin_until' => now()->addHours(8)])->save();
+        DB::table('admin_actions')->insert(['admin_id' => $user->id, 'action' => 'admin_signed_in', 'subject' => '']);
+
+        return ['token' => $token->plainTextToken];
+    }
+
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
 
         return response()->noContent();
     }
@@ -182,6 +202,13 @@ class AdminController
         DB::table('banned_identifiers')->insertOrIgnore(array_map(fn ($h) => ['identifier_hash' => $h], $hashes));
         $user?->update(['status' => 'banned']);
         $user?->tokens()->delete();
+    }
+
+    private static function nobody(): string
+    {
+        static $hash;
+
+        return $hash ??= Hash::make('nobody');
     }
 
     private function did(Request $request, string $action, string $subject = ''): void

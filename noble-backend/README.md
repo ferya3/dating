@@ -21,7 +21,7 @@ docker compose --env-file docker/.env exec app php artisan db:seed --force      
 ```
 
 ```bash
-docker compose --env-file docker/.env exec app php artisan noble:staff 09000000012 --admin   # کلید ورود دومرحله‌ای مدیر
+docker compose --env-file docker/.env exec app php artisan noble:staff 09000000012 --admin   # رمز و کلید Google پنل /admin؛ بدون شماره، فهرست مدیرها
 ```
 
 <div dir="rtl">

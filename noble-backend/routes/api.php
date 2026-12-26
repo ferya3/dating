@@ -22,6 +22,7 @@ Route::prefix('v1')->group(function () {
     Route::get('catalog', CatalogController::class);
     Route::post('auth/code', [AuthController::class, 'requestCode'])->middleware('throttle:30,1');
     Route::post('auth/verify', [AuthController::class, 'verify'])->middleware('throttle:30,1');
+    Route::post('admin/login', [AdminController::class, 'login'])->middleware('throttle:panel');
     Route::match(['get', 'post'], 'payments/callback/{gateway}', [PaymentController::class, 'callback'])->name('payments.callback');
 
     Route::middleware('signed:relative')->group(function () {
@@ -93,8 +94,8 @@ Route::prefix('v1')->group(function () {
             Route::post('notifications/read', [NotificationController::class, 'read']);
         });
 
-        Route::post('admin/confirm', [AdminController::class, 'confirm'])->middleware(['staff:role', 'throttle:10,10']);
         Route::prefix('admin')->middleware('staff')->group(function () {
+            Route::post('logout', [AdminController::class, 'logout']);
             Route::get('stats', [AdminController::class, 'stats']);
             Route::get('photos', [AdminController::class, 'photos']);
             Route::post('photos/{photo}', [AdminController::class, 'decidePhoto'])->whereUuid('photo');

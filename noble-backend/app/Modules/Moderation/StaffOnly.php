@@ -6,16 +6,13 @@ use App\Shared\ApiError;
 use Closure;
 use Illuminate\Http\Request;
 
-/** Staff role, plus a second factor confirmed on this device in the last hours. */
+/** Only a session opened at the panel's own sign-in, and only for as long as its owner is on the staff. */
 class StaffOnly
 {
-    public function handle(Request $request, Closure $next, string $need = 'confirmed')
+    public function handle(Request $request, Closure $next)
     {
-        if (! $request->user()->isStaff()) {
-            throw ApiError::notFound(); // members are not told that the panel exists
-        }
-        if ($need === 'confirmed' && ! $request->user()->currentAccessToken()->admin_until?->isFuture()) {
-            throw new ApiError(403, 'totp', 'کد برنامه‌ی تأیید دومرحله‌ای را وارد کن.');
+        if (! $request->user()->isStaff() || ! $request->user()->currentAccessToken()->admin_until?->isFuture()) {
+            throw new ApiError(401, 'panel', 'وارد پنل مدیریت شو.');
         }
 
         return $next($request);

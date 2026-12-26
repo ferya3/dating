@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Modules\Authentication\AccessToken;
+use App\Shared\Identifier;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -19,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
         foreach (['api' => 240, 'messages' => 40, 'uploads' => 15] as $name => $perMinute) {
             RateLimiter::for($name, fn (Request $r) => Limit::perMinute($perMinute)->by("$name:".($r->user()?->id ?? $r->ip())));
         }
+        RateLimiter::for('panel', fn (Request $r) => [Limit::perMinutes(10, 10)->by('panel:'.$r->ip()), Limit::perHour(40)->by('panel-id:'.Identifier::parse((string) $r->string('identifier'))?->hash())]);
         // Links we hand out never depend on the Host header of whoever is asking.
         URL::forceRootUrl(config('app.url'));
         URL::forceScheme(parse_url(config('app.url'), PHP_URL_SCHEME) ?: 'http');

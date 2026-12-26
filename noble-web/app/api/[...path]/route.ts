@@ -6,6 +6,8 @@ import type { NextRequest } from "next/server";
  * so no script on the page, ours or injected, can read it.
  */
 const COOKIE = "noble_session";
+/** The panel has a session of its own: signing in to the app does not open it, and the two do not disturb each other. */
+const PANEL = "noble_panel";
 const API = process.env.API_URL ?? "http://127.0.0.1:8000";
 const options = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" && process.env.INSECURE_COOKIES !== "1", path: "/" } as const;
 
@@ -16,7 +18,8 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/[...path]">
   if (request.method !== "GET" && request.headers.get("sec-fetch-site") && request.headers.get("sec-fetch-site") !== "same-origin") return new Response(null, { status: 403 });
 
   const jar = await cookies();
-  const token = jar.get(COOKIE)?.value;
+  const panel = path[0] === "admin";
+  const token = jar.get(panel ? PANEL : COOKIE)?.value;
   const headers = new Headers({ Accept: "application/json" });
   if (token) headers.set("Authorization", `Bearer ${token}`);
   const type = request.headers.get("content-type");
@@ -39,7 +42,12 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/[...path]">
     jar.set(COOKIE, fresh, { ...options, maxAge: 30 * 86400 });
     return Response.json(rest);
   }
-  if ((answer.status === 401 && token) || route === "auth/logout" || (route === "me" && request.method === "DELETE" && answer.ok)) jar.delete(COOKIE);
+  if (route === "admin/login" && answer.ok) {
+    jar.set(PANEL, (await answer.json()).token, { ...options, sameSite: "strict", maxAge: 8 * 3600 });
+    return new Response(null, { status: 204 });
+  }
+  if (panel) { if ((answer.status === 401 && token) || route === "admin/logout") jar.delete(PANEL); }
+  else if ((answer.status === 401 && token) || route === "auth/logout" || (route === "me" && request.method === "DELETE" && answer.ok)) jar.delete(COOKIE);
 
   const out = new Headers();
   for (const h of ["content-type", "cache-control", "content-disposition", "retry-after"]) {

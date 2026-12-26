@@ -19,7 +19,7 @@ class User extends Authenticatable
 
     protected $guarded = [];
 
-    protected $hidden = ['phone', 'phone_hash', 'email', 'email_hash', 'totp_secret'];
+    protected $hidden = ['phone', 'phone_hash', 'email', 'email_hash', 'totp_secret', 'panel_password'];
 
     protected $attributes = ['role' => 'member', 'status' => 'active', 'warnings' => 0, 'totp_last_step' => 0];
 

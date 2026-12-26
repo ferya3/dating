@@ -6,36 +6,47 @@ use App\Modules\Moderation\Totp;
 use App\Modules\Payments\Payment;
 use App\Modules\Users\User;
 use App\Providers\AppServiceProvider;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class TrustAndMoneyTest extends TestCase
 {
-    public function test_the_staff_command_points_out_a_wrong_number_and_can_take_access_back(): void
+    public function test_the_staff_command_gives_lists_and_takes_back_access(): void
     {
-        $me = $this->member();
-        $this->as($me)->getJson('/api/v1/admin/stats')->assertNotFound();
-        $this->artisan('noble:staff', ['identifier' => '09350000000', '--admin' => true])->expectsOutputToContain('Nobody has signed up')->assertSuccessful();
-        $this->as($me)->getJson('/api/v1/admin/stats')->assertNotFound();
-        $this->artisan('noble:staff', ['identifier' => $me->phone, '--admin' => true])->expectsOutputToContain($me->profile->name)->assertSuccessful();
-        $this->as($me->fresh())->getJson('/api/v1/admin/stats')->assertForbidden()->assertJsonPath('code', 'totp');
-        $this->artisan('noble:staff', ['identifier' => $me->phone, '--remove' => true])->assertSuccessful();
-        $this->as($me->fresh())->getJson('/api/v1/admin/stats')->assertNotFound();
+        $this->artisan('noble:staff')->expectsOutputToContain('Nobody has access')->assertSuccessful();
+        // Someone without a profile in the app can have the panel too.
+        Artisan::call('noble:staff', ['identifier' => '09350004100', '--admin' => true]);
+        preg_match('/Password:\s+(\S+)\s+Google key: (\S+)/', Artisan::output(), $m);
+        Artisan::call('noble:staff');
+        $this->assertMatchesRegularExpression('/…4100.*admin.*yes.*never/u', Artisan::output());
+        $login = fn (string $password, string $code) => $this->postJson('/api/v1/admin/login', ['identifier' => '09350004100', 'password' => $password, 'code' => $code]);
+        $login('wrong', '000000')->assertStatus(422)->assertJsonPath('code', 'wrong_password');
+        $login($m[1], '12')->assertStatus(422)->assertJsonPath('code', 'wrong_code');
+        $token = $login(strtoupper($m[1]), Totp::code($m[2], intdiv(time(), 30)))->assertOk()->json('token');
+        $this->withToken($token)->getJson('/api/v1/admin/stats')->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/v1/me')->assertNotFound(); // the panel's session is not one of the app
+        Artisan::call('noble:staff', ['identifier' => '09350004100', '--remove' => true]);
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/v1/admin/stats')->assertUnauthorized();
+        $this->flushHeaders();
+        $login($m[1], Totp::code($m[2], intdiv(time(), 30)))->assertStatus(422)->assertJsonPath('code', 'wrong_password');
     }
 
     private function staff(): User
     {
         $secret = Totp::secret();
-        $u = $this->member([], [], ['role' => 'moderator', 'totp_secret' => $secret]);
-        $this->as($u)->getJson('/api/v1/admin/stats')->assertStatus(403)->assertJsonPath('code', 'totp');
-        $token = $u->createToken('panel', ['*'], now()->addDay());
+        $u = $this->member([], [], ['role' => 'moderator', 'totp_secret' => $secret, 'panel_password' => Hash::make('abcd')]);
+        $this->as($u)->getJson('/api/v1/admin/stats')->assertUnauthorized(); // being signed in to the app is not enough
         $this->app['auth']->forgetGuards();
-        $code = Totp::code($secret, intdiv(time(), 30));
-        $this->withToken($token->plainTextToken)->postJson('/api/v1/admin/confirm', ['code' => $code])->assertNoContent();
-        $this->app['auth']->forgetGuards();
-        $this->postJson('/api/v1/admin/confirm', ['code' => $code])->assertStatus(422); // a code works once
+        $in = ['identifier' => $u->phone, 'password' => 'ab-cd', 'code' => Totp::code($secret, intdiv(time(), 30))];
+        $token = $this->postJson('/api/v1/admin/login', $in)->assertOk()->json('token');
+        $this->postJson('/api/v1/admin/login', $in)->assertStatus(422); // a code works once
+        $this->withToken($token);
         $this->app['auth']->forgetGuards();
 
         return $u;
@@ -47,9 +58,9 @@ class TrustAndMoneyTest extends TestCase
         $this->assertSame('081804', Totp::code('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', intdiv(1111111109, 30)));
     }
 
-    public function test_members_cannot_find_the_panel(): void
+    public function test_the_panel_is_shut_to_sessions_of_the_app(): void
     {
-        $this->as($this->member())->getJson('/api/v1/admin/stats')->assertStatus(404);
+        $this->as($this->member())->getJson('/api/v1/admin/stats')->assertUnauthorized();
     }
 
     public function test_panel_reviews_photos_selfies_and_reports(): void

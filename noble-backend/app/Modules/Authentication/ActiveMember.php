@@ -13,6 +13,10 @@ class ActiveMember
     {
         $user = $request->user();
         Users::assertAllowed($user);
+        // A session of the panel opens the panel and nothing else.
+        if (! $request->is('api/v1/admin/*') && ! $user->tokenCan('app')) {
+            throw ApiError::notFound();
+        }
         if ($user->last_active_at->lt(now()->subMinutes(5))) {
             $user->forceFill(['last_active_at' => now()])->saveQuietly();
         }

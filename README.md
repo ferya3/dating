@@ -1,3 +1,15 @@
+<div dir="rtl">
+
+# NOBLE
+
+نسخه‌ی اصلی، طبق سند معماری: [`noble-backend`](noble-backend/README.md) (Laravel، PostGIS، Redis، Reverb، Docker)، [`noble-web`](noble-web/README.md) (Next.js و پنل مدیریت)، [`noble-app`](noble-app/README.md) (Flutter). برای شروع، README بک‌اند را ببین.
+
+پوشه‌های `app` و `server` نمونه‌ی قبلی (مشکی و قرمز، Expo) هستند و توضیحشان در ادامه می‌آید.
+
+</div>
+
+---
+
 # انار
 
 اپ موبایل فارسی برای آشنایی، از ازدواج تا دوستی، برای اندروید و iOS. طراحی از حریم خصوصی شروع شده است.

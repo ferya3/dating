@@ -1,0 +1,31 @@
+{
+  "name": "noble-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@fontsource-variable/markazi-text": "^6.0.0",
+    "@fontsource-variable/vazirmatn": "^6.0.0",
+    "@fontsource/cormorant-garamond": "^6.0.0",
+    "@tanstack/react-query": "^5.108.10",
+    "jalaali-js": "^2.0.1",
+    "lucide-react": "^1.96.0",
+    "next": "16.5.3",
+    "pusher-js": "^8.6.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/jalaali-js": "^1.2.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

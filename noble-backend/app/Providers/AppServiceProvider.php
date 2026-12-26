@@ -6,6 +6,7 @@ use App\Modules\Authentication\AccessToken;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
 use RuntimeException;
@@ -18,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
         foreach (['api' => 240, 'messages' => 40, 'uploads' => 15] as $name => $perMinute) {
             RateLimiter::for($name, fn (Request $r) => Limit::perMinute($perMinute)->by("$name:".($r->user()?->id ?? $r->ip())));
         }
+        // Links we hand out never depend on the Host header of whoever is asking.
+        URL::forceRootUrl(config('app.url'));
+        URL::forceScheme(parse_url(config('app.url'), PHP_URL_SCHEME) ?: 'http');
         if ($this->app->isProduction()) {
             $this->refuseUnsafeSettings();
         }

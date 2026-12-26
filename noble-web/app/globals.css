@@ -1,0 +1,35 @@
+@import "tailwindcss";
+@import "@fontsource-variable/vazirmatn/wght.css";
+@import "@fontsource-variable/markazi-text/wght.css";
+@import "@fontsource/cormorant-garamond/latin-500.css";
+
+/* Black, gold and cream. Gold marks what matters or can be done; cream carries people's own words. */
+@theme {
+  --color-black: #0b0a08;
+  --color-coal: #14120e;
+  --color-stone: #1f1b15;
+  --color-line: #322c22;
+  --color-gold: #d0a968;
+  --color-gold-deep: #a57f43;
+  --color-cream: #f4ecdd;
+  --color-cream-dark: #e6d9c1;
+  --color-ink: #1c1811;
+  --color-dim: #a89d8a;
+  --color-alert: #e58a72;
+  --font-sans: "Vazirmatn Variable", system-ui, sans-serif;
+  --font-display: "Markazi Text Variable", "Vazirmatn Variable", serif;
+  --font-mark: "Cormorant Garamond", serif;
+}
+
+html { background: var(--color-black); color: var(--color-cream); color-scheme: dark; }
+body { min-height: 100dvh; font-size: 15px; line-height: 1.85; -webkit-font-smoothing: antialiased; }
+button, a, label { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled), [role="button"] { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.35; text-wrap: balance; }
+
+@utility gild { background: linear-gradient(135deg, #ecd3a0, #d0a968 45%, #a57f43); color: var(--color-ink); }
+@utility no-bar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@utility rise { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

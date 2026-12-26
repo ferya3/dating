@@ -1,0 +1,42 @@
+name: noble
+description: "NOBLE: Persian dating and relationship app."
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.4
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  flutter_riverpod: ^3.5.0
+  dio: ^5.11.1
+  flutter_secure_storage: ^11.2.0
+  web_socket_channel: ^3.0.3
+  shamsi_date: ^1.1.1
+  image_picker: ^1.2.4
+  url_launcher: ^6.3.3
+  flutter_localizations:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Vazirmatn
+      fonts:
+        - asset: assets/fonts/Vazirmatn-400.ttf
+        - asset: assets/fonts/Vazirmatn-700.ttf
+          weight: 700
+    - family: Markazi
+      fonts:
+        - asset: assets/fonts/Markazi-500.ttf
+          weight: 500
+        - asset: assets/fonts/Markazi-700.ttf
+          weight: 700
+    - family: Cormorant
+      fonts:
+        - asset: assets/fonts/Cormorant-500.ttf

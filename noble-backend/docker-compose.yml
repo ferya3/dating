@@ -1,0 +1,102 @@
+# docker compose --env-file docker/.env up -d --build
+# nginx is the only door. /api/v1 → PHP, /app → Reverb, everything else → Next.js.
+name: noble
+
+x-php: &php
+  image: noble-backend
+  restart: unless-stopped
+  env_file: docker/.env
+  environment: &php-env
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: info
+    APP_LOCALE: fa
+    TRUSTED_PROXIES: 172.31.250.0/24
+    DB_CONNECTION: pgsql
+    DB_HOST: db
+    DB_DATABASE: noble
+    DB_USERNAME: noble
+    REDIS_CLIENT: phpredis
+    REDIS_HOST: redis
+    CACHE_STORE: redis
+    QUEUE_CONNECTION: redis
+    SESSION_DRIVER: array
+    BROADCAST_CONNECTION: reverb
+    REVERB_APP_ID: noble
+    REVERB_HOST: reverb
+    REVERB_PORT: 8080
+    REVERB_SCHEME: http
+  volumes: [media:/srv/noble/storage/app/media]
+  networks: [internal, outbound]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  depends_on: &ready
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    migrate: { condition: service_completed_successfully }
+
+services:
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    ports: ["${HTTP_BIND:?}:80", "${HTTPS_BIND:?}:443"]
+    volumes:
+      - ./docker/nginx/${NGINX_CONF:-local}.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/nginx:/etc/nginx/noble:ro
+      - ./docker/certs:/etc/nginx/certs:ro
+      - ./docker/acme:/var/www/acme:ro
+    networks: [edge, internal]
+    depends_on: [app, reverb, web]
+
+  web:
+    build:
+      context: ../noble-web
+      args: { NEXT_PUBLIC_REVERB_HOST: "${PUBLIC_HOST:?}", NEXT_PUBLIC_REVERB_PORT: "${PUBLIC_PORT:?}", NEXT_PUBLIC_REVERB_SCHEME: "${PUBLIC_SCHEME:?}" }
+    image: noble-web
+    restart: unless-stopped
+    environment: { API_URL: "http://nginx:8081", INSECURE_COOKIES: "${INSECURE_COOKIES:-0}" }
+    networks: [internal]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  app:
+    <<: *php
+    build: { context: ., dockerfile: docker/Dockerfile }
+  worker:
+    <<: *php
+    command: php artisan queue:work --tries=3 --backoff=5 --max-time=3600
+  scheduler:
+    <<: *php
+    command: php artisan schedule:work
+  reverb:
+    <<: *php
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+  migrate:
+    <<: *php
+    restart: "no"
+    command: php artisan migrate --force
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  db:
+    image: postgis/postgis:16-3.4-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: noble, POSTGRES_DB: noble, POSTGRES_PASSWORD: "${DB_PASSWORD:?}" }
+    volumes: [db:/var/lib/postgresql/data]
+    networks: [internal]
+    # Over TCP: during its first start the image answers on the socket before it is really ready.
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U noble"], interval: 3s, retries: 30 }
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?}"]
+    environment: { REDISCLI_AUTH: "${REDIS_PASSWORD:?}" }
+    volumes: [redis:/data]
+    networks: [internal]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, retries: 20 }
+
+networks:
+  edge: {}
+  outbound: {}   # SMS, mail, payment, S3
+  internal: { internal: true, ipam: { config: [{ subnet: 172.31.250.0/24 }] } }
+volumes: { db: {}, redis: {}, media: {} }

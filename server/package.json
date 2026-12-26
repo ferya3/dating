@@ -1,0 +1,32 @@
+{
+  "name": "anar-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch-path=src src/main.ts",
+    "start": "node src/main.ts",
+    "seed": "node --env-file-if-exists=.env src/cli/seed.ts",
+    "make-moderator": "node --env-file-if-exists=.env src/cli/make-moderator.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-concurrency=1 'test/*.test.ts'"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.1",
+    "@fastify/websocket": "^11.3.8",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.1.2",
+    "ws": "^8.23.4"
+  }
+}

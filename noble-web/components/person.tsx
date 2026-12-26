@@ -50,7 +50,7 @@ export function Details({ person: p, onUpgrade }: { person: Person; onUpgrade?: 
     <div className="grid gap-7">
       {p.bio && <p className="font-display text-2xl leading-relaxed">{p.bio}</p>}
       {facts.length > 0 && <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">{facts.map(([Icon, v], i) => <li key={i} className="flex items-center gap-3"><Icon className="size-[1.1rem] shrink-0 text-gold" aria-hidden />{v}</li>)}</ul>}
-      {p.prompts.map((x) => <figure key={x.id} className="rounded-2xl bg-cream p-6 text-ink"><figcaption className="text-sm text-[#6b5836]">{label("prompts", x.id)}</figcaption><blockquote className="mt-1 font-display text-[1.7rem] font-semibold leading-snug">{x.answer}</blockquote></figure>)}
+      {p.prompts.map((x) => <figure key={x.id} className="rounded-2xl quote p-6"><figcaption className="text-sm text-gold">{label("prompts", x.id)}</figcaption><blockquote className="mt-1 font-display text-[1.7rem] font-semibold leading-snug">{x.answer}</blockquote></figure>)}
       {p.photos.slice(1).map((u, i) => <div key={u} className="aspect-[4/5] overflow-hidden rounded-2xl"><Photo url={u} alt={`عکس ${fa(i + 2)} از ${p.name}`} /></div>)}
       {p.interests.length > 0 && <div className="flex flex-wrap gap-2">{[...p.interests].sort((a, b) => Number(shared.includes(b)) - Number(shared.includes(a))).map((i) => <Tag key={i} gold={shared.includes(i)}>{label("interests", i)}</Tag>)}</div>}
       {p.compatibility && <section className="grid gap-4 border-t border-line pt-6"><div className="flex items-center gap-4"><Score value={p.compatibility.score} /><h2 className="text-2xl">چقدر به هم می‌آیید</h2></div><Breakdown data={p.compatibility} onUpgrade={onUpgrade} /></section>}

@@ -8,9 +8,8 @@
     "start": "next start"
   },
   "dependencies": {
-    "@fontsource-variable/markazi-text": "^6.0.0",
     "@fontsource-variable/vazirmatn": "^6.0.0",
-    "@fontsource/cormorant-garamond": "^6.0.0",
+    "@fontsource/marcellus": "^6.0.0",
     "@tanstack/react-query": "^5.108.10",
     "jalaali-js": "^2.0.1",
     "lucide-react": "^1.96.0",

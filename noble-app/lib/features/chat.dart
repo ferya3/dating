@@ -232,7 +232,7 @@ class _BubbleState extends State<_Bubble> {
         onTap: widget.onTap,
         child: Container(
           margin: const EdgeInsets.symmetric(vertical: 4), padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8), constraints: BoxConstraints(maxWidth: min(MediaQuery.sizeOf(context).width, 680) * .8),
-          decoration: BoxDecoration(color: mine ? C.cream : C.coal, border: mine ? null : Border.all(color: C.line), borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(mine ? 5 : 18), topEnd: Radius.circular(mine ? 18 : 5), bottomStart: const Radius.circular(18), bottomEnd: const Radius.circular(18))),
+          decoration: BoxDecoration(color: mine ? null : C.coal, gradient: mine ? C.gild : null, border: mine ? null : Border.all(color: C.line), borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(mine ? 5 : 18), topEnd: Radius.circular(mine ? 18 : 5), bottomStart: const Radius.circular(18), bottomEnd: const Radius.circular(18))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (widget.image != null) shown ? ClipRRect(borderRadius: BorderRadius.circular(10), child: SizedBox(width: 220, height: 280, child: Pic(widget.image, label: 'عکس فرستاده‌شده'))) : InkWell(onTap: () => setState(() => shown = true), child: Container(width: 210, height: 120, alignment: Alignment.center, decoration: BoxDecoration(color: C.stone, borderRadius: BorderRadius.circular(10)), child: const Text('عکس. برای دیدن بزن', style: TextStyle(color: C.gold, fontSize: 14)))),
             if (widget.body.isNotEmpty) Text(widget.body, style: TextStyle(color: ink)), Text(widget.meta, style: TextStyle(fontSize: 11, color: mine ? C.inkDim : C.dim)),

@@ -13,7 +13,7 @@ export default function Welcome() {
       <div className="rise grid max-w-md content-end gap-6 justify-self-center lg:col-start-1 lg:row-start-1 lg:content-center lg:justify-self-start">
         <h1 className="text-6xl leading-[1.12] sm:text-7xl">آشنایی با کسی که به تو می‌آید.</h1>
         <p className="text-lg leading-loose text-cream/80">هدفت را بگو، چند پرسش را جواب بده و ببین با چه کسانی واقعاً هم‌مسیری. برای آشنایی یا برای ازدواج.</p>
-        <Link href="/login" className="gild grid min-h-14 place-items-center rounded-xl text-lg font-bold transition hover:brightness-110">ورود یا ثبت‌نام</Link>
+        <Link href="/login" className="gild grid min-h-14 place-items-center rounded-full text-lg font-bold transition hover:brightness-110">ورود یا ثبت‌نام</Link>
         <p className="text-sm text-dim">فقط برای ۱۸ سال به بالا. موقعیت مکانی‌ات را نمی‌گیریم؛ فقط شهرت را می‌پرسیم. <Link href="/terms" className="underline underline-offset-4 hover:text-cream">قوانین و حریم خصوصی</Link></p>
       </div>
     </main>

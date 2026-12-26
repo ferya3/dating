@@ -9,7 +9,7 @@ import '../widgets/ui.dart';
 import 'chat.dart';
 import 'premium.dart';
 
-void go(BuildContext context, Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+void go(BuildContext context, Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => DecoratedBox(decoration: const BoxDecoration(gradient: C.backdrop), child: page)));
 void upgrade(BuildContext context) => go(context, const PremiumPage());
 
 /// Shows an error; one that a subscription would lift offers the way there.
@@ -91,8 +91,8 @@ Future<void> openPerson(BuildContext context, WidgetRef ref, Person p, VoidCallb
           if (await swipe(context, ref, p, 'pass')) onDone();
         })),
       ]),
-      AspectRatio(aspectRatio: 4 / 5, child: Hero45(p)),
-      if ((p.note ?? '').isNotEmpty) Cream(child: Text(p.note!, style: display(25, color: C.ink))),
+      AspectRatio(aspectRatio: 4 / 5, child: Hero45(p, menu: () { Navigator.pop(sheet); openSafety(context, ref, p, onGone: onDone); })),
+      if ((p.note ?? '').isNotEmpty) Cream(child: Text(p.note!, style: display(25, color: C.cream))),
       Details(p, onUpgrade: () => upgrade(context)),
     ]));
 

@@ -90,9 +90,9 @@ export default function Chat() {
 function Bubble({ mine, body, meta, image }: { mine?: boolean; body: string; meta: string; image?: string | null }) {
   const [shown, setShown] = useState(!!mine);
   return (
-    <div className={cx("overflow-hidden rounded-2xl px-4 py-2.5", mine ? "rounded-ss-md bg-cream text-ink" : "rounded-se-md border border-line bg-coal")}>
+    <div className={cx("overflow-hidden rounded-2xl px-4 py-2.5", mine ? "rounded-ss-md gild" : "rounded-se-md border border-line bg-coal")}>
       {image && (shown ? <a href={media(image)} target="_blank" rel="noreferrer"><img src={media(image)} alt="عکس فرستاده‌شده" className="my-1 max-h-80 rounded-lg" /></a> /* eslint-disable-line @next/next/no-img-element */
         : <button type="button" onClick={() => setShown(true)} className="my-1 grid h-32 w-52 place-items-center rounded-lg bg-stone text-sm text-gold">عکس. برای دیدن بزن</button>)}
-      {body && <p className="break-words whitespace-pre-wrap">{body}</p>}<p className={cx("text-[0.7rem]", mine ? "text-[#6b5836]" : "text-dim")}>{meta}</p></div>
+      {body && <p className="break-words whitespace-pre-wrap">{body}</p>}<p className={cx("text-[0.7rem]", mine ? "text-[#5b4418]" : "text-dim")}>{meta}</p></div>
   );
 }

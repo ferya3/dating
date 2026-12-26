@@ -23,6 +23,8 @@ class NobleApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         title: 'NOBLE', debugShowCheckedModeBanner: false, theme: nobleTheme(), locale: const Locale('fa'), supportedLocales: const [Locale('fa')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates, home: const Gate(),
+        // One backdrop under every page; the pages themselves are transparent.
+        builder: (_, child) => DecoratedBox(decoration: const BoxDecoration(gradient: C.backdrop), child: child),
       );
 }
 

@@ -56,6 +56,7 @@ final catalogProvider = FutureProvider((ref) async => Catalog(await ref.watch(ap
 final meProvider = FutureProvider<Json>((ref) async => await _mine(ref).get('/me'));
 final conversationsProvider = FutureProvider((ref) async => List<Json>.from(await _mine(ref).get('/conversations')));
 final likesProvider = FutureProvider<Json>((ref) async => await _mine(ref).get('/likes'));
+final newsProvider = FutureProvider((ref) async => List<Json>.from(await _mine(ref).get('/notifications')));
 final picksProvider = FutureProvider<Json>((ref) async => await _mine(ref).get('/compatibility'));
 
 class Deck extends AsyncNotifier<Json> {

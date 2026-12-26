@@ -151,4 +151,15 @@ class MatchingTest extends TestCase
         $this->as($me)->getJson('/api/v1/search?city_id=karaj')->assertJsonCount(1, 'people');
         $this->as($me)->getJson('/api/v1/search?height_min=180&verified=1')->assertStatus(402);
     }
+
+    public function test_news_carries_dates_every_client_can_read_and_can_be_marked_seen(): void
+    {
+        [$me, $him] = [$this->member(), $this->man()];
+        $this->match($me, $him);
+        $news = $this->as($me)->getJson('/api/v1/notifications')->assertOk()->json('0');
+        $this->assertSame('match', $news['type']);
+        $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+Z$/', $news['created_at']);
+        $this->as($me)->postJson('/api/v1/notifications/read')->assertNoContent();
+        $this->assertNotNull($this->as($me)->getJson('/api/v1/notifications')->json('0.read_at'));
+    }
 }

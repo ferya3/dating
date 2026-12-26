@@ -57,7 +57,7 @@ function Reports() {
   const { decide, view } = useQueue<Report>("reports");
   return view((rows) => <ul className="grid gap-8">{rows.map((r) => <li key={r.id} className="grid gap-3 border-b border-line pb-8">
     <h2 className="text-2xl">{r.category}</h2><p className="text-sm text-dim">{when(r.created_at)} · {r.reported ? `${r.evidence.profile?.name ?? ""}، ${STATUS[r.reported.status]}، ${fa(r.reported.warnings)} تذکر، ${fa(r.open_against)} گزارش باز` : "حسابش را حذف کرده است"}</p>
-    {r.details && <p className="rounded-xl bg-cream p-4 text-ink">{r.details}</p>}{r.evidence.profile?.bio && <p className="text-sm text-dim">معرفی: {r.evidence.profile.bio}</p>}
+    {r.details && <p className="rounded-xl quote p-4">{r.details}</p>}{r.evidence.profile?.bio && <p className="text-sm text-dim">معرفی: {r.evidence.profile.bio}</p>}
     {r.evidence.messages.length > 0 && <ol className="grid max-h-80 gap-1.5 overflow-y-auto rounded-xl border border-line p-4 text-sm">{r.evidence.messages.map((m, i) => <li key={i}><strong className={m.from === "reported" ? "text-alert" : "text-dim"}>{m.from === "reported" ? "گزارش‌شده" : "گزارش‌دهنده"}:</strong> {m.image ? "(عکس)" : m.body}</li>)}</ol>}
     <div className="flex flex-wrap gap-3"><Button tone="line" onClick={() => decide(r.id, { decision: "dismissed" })}>تخلف نبود</Button><Button tone="line" onClick={() => decide(r.id, { decision: "warned" })}>تذکر</Button><Button tone="danger" onClick={async () => { if (await ask("حساب بسته شود؟", "شماره و ایمیلش هم دیگر نمی‌تواند ثبت‌نام کند.", "بستن حساب", true)) decide(r.id, { decision: "banned" }); }}>بستن حساب</Button></div></li>)}</ul>);
 }

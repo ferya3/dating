@@ -25,7 +25,7 @@ export function useRealtime() {
       const stale = (...keys: string[]) => keys.forEach((k) => client.invalidateQueries({ queryKey: [k] }));
       if (type === "message" || type === "ended") stale("conversations");
       if ((type === "message" || type === "read") && data.conversation_id) client.invalidateQueries({ queryKey: ["messages", data.conversation_id] });
-      if (type === "notification") stale("likes", "conversations", "me");
+      if (type === "notification") stale("likes", "conversations", "me", "news");
       listeners.forEach((l) => l(type, data ?? {}));
     });
     // Whatever happened while we were away.

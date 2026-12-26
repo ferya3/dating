@@ -16,16 +16,16 @@ export function Mark({ size = 40 }: { size?: number }) {
     </svg>
   );
 }
-export const Wordmark = ({ className = "text-3xl" }: { className?: string }) => <span dir="ltr" className={cx("font-mark font-medium tracking-[0.28em] text-cream [margin-inline-end:-0.28em]", className)}>NOBLE</span>;
+export const Wordmark = ({ className = "text-3xl" }: { className?: string }) => <span dir="ltr" className={cx("font-mark font-medium tracking-[0.14em] text-gold [margin-inline-end:-0.14em]", className)}>NOBLE</span>;
 
-type Tone = "gold" | "line" | "plain" | "ink" | "danger";
+type Tone = "gold" | "line" | "plain" | "danger";
 const TONES: Record<Tone, string> = {
-  gold: "gild font-bold hover:brightness-110", line: "border border-gold/45 text-cream hover:bg-gold/10", plain: "text-dim hover:text-cream",
-  ink: "bg-ink text-cream hover:bg-black", danger: "border border-alert/50 text-alert hover:bg-alert/10",
+  gold: "gild font-bold hover:brightness-110", line: "border border-gold/75 font-bold text-gold hover:bg-gold/10", plain: "text-dim hover:text-cream",
+  danger: "border border-alert/50 text-alert hover:bg-alert/10",
 };
 export function Button({ tone = "gold", icon: Icon, busy, children, className, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone; icon?: LucideIcon; busy?: boolean }) {
   return (
-    <button type="button" {...p} disabled={p.disabled || busy} aria-busy={busy} className={cx("inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 transition active:scale-[0.98] disabled:opacity-45", TONES[tone], className)}>
+    <button type="button" {...p} disabled={p.disabled || busy} aria-busy={busy} className={cx("inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 transition active:scale-[0.98] disabled:opacity-45", TONES[tone], className)}>
       {busy ? <LoaderCircle className="size-5 animate-spin" aria-label="در حال انجام" /> : <>{Icon && <Icon className="size-[1.15rem] shrink-0" aria-hidden />}{children}</>}
     </button>
   );
@@ -38,7 +38,7 @@ export function Round({ label, icon: Icon, size = 48, gold, className, ...p }: B
   );
 }
 
-const box = "w-full rounded-xl border bg-coal px-4 py-3 text-cream placeholder:text-dim/80 outline-none transition focus:border-gold aria-invalid:border-alert border-line";
+const box = "w-full rounded-2xl border bg-coal px-4 py-3 text-cream placeholder:text-dim/80 outline-none transition focus:border-gold aria-invalid:border-alert border-line";
 type FieldProps = { label: string; hint?: string; error?: string | null };
 export function Field({ label, hint, error, className, ...p }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId();
@@ -90,8 +90,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   useEffect(() => { const d = ref.current!; if (open && !d.open) d.showModal(); if (!open && d.open) d.close(); }, [open]);
   return (
     <dialog ref={ref} aria-labelledby={id} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className="m-auto mb-0 w-full max-w-lg rounded-t-3xl border border-line bg-coal text-cream backdrop:bg-black/75 sm:mb-auto sm:rounded-3xl">
-      {open && <div className="rise grid max-h-[88dvh] gap-5 overflow-y-auto p-6"><div className="flex items-center justify-between gap-4"><h2 id={id} className="text-3xl">{title}</h2><Round label="بستن" icon={X} size={40} onClick={onClose} /></div>{children}</div>}
+      className="m-auto mb-0 w-full max-w-lg rounded-t-3xl border border-line bg-[#1d2023] text-cream backdrop:bg-black/75 sm:mb-auto sm:rounded-3xl">
+      {open && <div className="rise max-h-[88dvh] overflow-y-auto"><div className="grid gap-5 p-6"><div className="flex items-center justify-between gap-4"><h2 id={id} className="text-3xl">{title}</h2><Round label="بستن" icon={X} size={40} onClick={onClose} /></div>{children}</div></div>}
     </dialog>
   );
 }

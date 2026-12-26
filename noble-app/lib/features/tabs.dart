@@ -38,7 +38,7 @@ class _HomeState extends ConsumerState<Home> with WidgetsBindingObserver {
   // Coming back from the bank's page, or simply after a while: what we show may be old.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) ref..invalidate(meProvider)..invalidate(conversationsProvider)..invalidate(likesProvider);
+    if (state == AppLifecycleState.resumed) ref..invalidate(meProvider)..invalidate(conversationsProvider)..invalidate(likesProvider)..invalidate(newsProvider);
   }
 
   void show(int i) => setState(() { tab = i; seen.add(i); });
@@ -48,27 +48,48 @@ class _HomeState extends ConsumerState<Home> with WidgetsBindingObserver {
     final unread = (ref.watch(conversationsProvider).value ?? const []).fold<int>(0, (n, c) => n + (c['unread'] as int));
     final likes = ref.watch(likesProvider).value?['total'] as int? ?? 0;
     final items = [(Icons.explore_outlined, 'کشف', 0), (Icons.favorite_outline_rounded, 'علاقه‌ها', likes), (Icons.chat_bubble_outline_rounded, 'پیام', unread), (Icons.auto_awesome_outlined, 'سازگاری', 0), (Icons.person_outline_rounded, 'پروفایل', 0)];
-    final pages = [const DiscoverTab(), LikesTab(onEdit: () => go(context, const EditPage())), MessagesTab(onDiscover: () => show(0)), const CompatibilityTab(), const ProfileTab()];
+    final pages = [DiscoverTab(onMessages: () => show(2)), LikesTab(onEdit: () => go(context, const EditPage())), MessagesTab(onDiscover: () => show(0)), const CompatibilityTab(), const ProfileTab()];
     return PopScope(
       canPop: tab == 0, onPopInvokedWithResult: (did, _) { if (!did) show(0); },
       child: Scaffold(
         body: IndexedStack(index: tab, children: [for (final (i, p) in pages.indexed) seen.contains(i) ? TickerMode(enabled: i == tab, child: p) : const SizedBox()]),
         bottomNavigationBar: Container(
-          decoration: const BoxDecoration(color: C.black, border: Border(top: BorderSide(color: C.line))), padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+          decoration: const BoxDecoration(color: Color(0xF5181A1C), border: Border(top: BorderSide(color: C.line))), padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
           child: Center(heightFactor: 1, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: Row(children: [
-            for (final (i, (icon, label, n)) in items.indexed)
-              Expanded(child: Semantics(
-                button: true, selected: i == tab, label: n > 0 ? '$label، ${fa(n)} تازه' : label, excludeSemantics: true, onTap: () => show(i),
-                child: InkResponse(onTap: () => show(i), radius: 40, child: Padding(padding: const EdgeInsets.symmetric(vertical: 9), child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Badge(isLabelVisible: n > 0, backgroundColor: C.gold, textColor: C.ink, label: Text(fa(n), style: const TextStyle(fontFamily: 'Vazirmatn', fontWeight: FontWeight.w700)), child: Icon(icon, size: 25, color: i == tab ? C.gold : C.dim)),
-                  const SizedBox(height: 2), Text(label, style: TextStyle(fontSize: 11.5, color: i == tab ? C.gold : C.dim)),
-                ]))),
-              )),
+            for (final (i, (icon, label, n)) in items.indexed) Expanded(child: _Tab(icon: icon, label: label, count: n, on: i == tab, onTap: () => show(i))),
           ]))),
         ),
       ),
     );
   }
+}
+
+class _Tab extends StatelessWidget {
+  const _Tab({required this.icon, required this.label, required this.count, required this.on, required this.onTap});
+  final IconData icon;
+  final String label;
+  final int count;
+  final bool on;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true, selected: on, label: count > 0 ? '$label، ${fa(count)} تازه' : label, excludeSemantics: true, onTap: onTap,
+        child: InkResponse(
+          onTap: onTap, radius: 44,
+          child: Stack(alignment: Alignment.topCenter, children: [
+            // The light above the open tab.
+            Positioned(top: 0, left: 0, right: 0, height: 60, child: AnimatedOpacity(opacity: on ? 1 : 0, duration: const Duration(milliseconds: 260), child: const DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment.topCenter, radius: .6, colors: [Color(0x55E9C678), Color(0x00E9C678)]))))),
+            Positioned(top: 0, left: 0, right: 0, height: 2, child: AnimatedOpacity(opacity: on ? 1 : 0, duration: const Duration(milliseconds: 260), child: const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0x00F3D88F), Color(0xFFF3D88F), Color(0x00F3D88F)]))))),
+            Padding(padding: const EdgeInsets.only(top: 10, bottom: 8), child: Column(mainAxisSize: MainAxisSize.min, children: [
+              SizedBox(height: 32, child: Center(child: Badge(
+                isLabelVisible: count > 0, backgroundColor: on ? C.cream : const Color(0xFFEBCB80), textColor: C.ink, label: Text(fa(count), style: const TextStyle(fontFamily: 'Vazirmatn', fontWeight: FontWeight.w700)),
+                child: on ? Container(width: 32, height: 32, decoration: const BoxDecoration(shape: BoxShape.circle, gradient: C.gild, boxShadow: [BoxShadow(color: Color(0x88E9C678), blurRadius: 16)]), child: Icon(icon, size: 19, color: C.ink)) : Icon(icon, size: 25, color: C.dim),
+              ))),
+              const SizedBox(height: 3), Text(label, style: TextStyle(fontSize: 11.5, color: on ? C.gold : C.dim)),
+            ])),
+          ]),
+        ),
+      );
 }
 
 class LikesTab extends ConsumerWidget {
@@ -121,7 +142,7 @@ class CompatibilityTab extends ConsumerWidget {
         void quiz() => openSheet(context, title: 'ارزش‌ها و شخصیت', tall: true, builder: (s) => Quiz(onSaved: () => Navigator.pop(s)));
         return Sheetless(title: 'سازگاری', onRefresh: () => ref.refresh(picksProvider.future), children: [
           const Text('کسانی که بر اساس حرف‌های خودتان بیشترین همخوانی را با تو دارند. اشتراک کسی در این ترتیب اثر ندارد.', style: TextStyle(color: C.dim)), const SizedBox(height: 18),
-          if (left) Padding(padding: const EdgeInsets.only(bottom: 18), child: Cream(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: [Text('ارزش‌هایت را بگو', style: display(29, color: C.ink)), Text('با ${fa(d['questions'])} پرسش کوتاه، درصدها از حدس به واقعیت نزدیک‌تر می‌شوند.', style: const TextStyle(color: C.ink)), Btn(d['answered'] > 0 ? 'ادامه‌ی پرسش‌ها' : 'شروع پرسش‌ها', tone: Tone.ink, onTap: quiz)]))),
+          if (left) Padding(padding: const EdgeInsets.only(bottom: 18), child: Cream(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: [Text('ارزش‌هایت را بگو', style: display(29, color: C.cream)), Text('با ${fa(d['questions'])} پرسش کوتاه، درصدها از حدس به واقعیت نزدیک‌تر می‌شوند.', style: const TextStyle(color: C.cream)), Btn(d['answered'] > 0 ? 'ادامه‌ی پرسش‌ها' : 'شروع پرسش‌ها', tone: Tone.gold, onTap: quiz)]))),
           if (best == null) const Blank('هنوز کسی نیست', note: 'وقتی آدم‌های هم‌هدف در محدوده‌ی تو باشند، این‌جا می‌بینی‌شان.') else ...[
             Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), border: Border.all(color: C.gold.withValues(alpha: .4))), child: Column(children: [
               GestureDetector(onTap: () => open(best), child: Column(children: [Stack(clipBehavior: Clip.none, children: [Avatar(best.photos.firstOrNull, size: 160), PositionedDirectional(bottom: -14, end: -4, child: Score(best.score!, size: 74))]), const SizedBox(height: 20), NameLine(best, size: 30), Text(whereOf(ref.catalog, best), style: dimText)])),

@@ -1,25 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Black, gold and cream. Gold marks what matters or can be done; cream carries people's own words.
+/// Charcoal and gold. Gold is for what matters or can be done, and for people's own words it draws the frame.
 abstract final class C {
-  static const black = Color(0xFF0B0A08), coal = Color(0xFF14120E), stone = Color(0xFF1F1B15), line = Color(0xFF322C22);
-  static const gold = Color(0xFFD0A968), goldDeep = Color(0xFFA57F43), cream = Color(0xFFF4ECDD), ink = Color(0xFF1C1811);
-  static const dim = Color(0xFFA89D8A), inkDim = Color(0xFF6B5836), alert = Color(0xFFE58A72);
-  static const gild = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFECD3A0), gold, goldDeep], stops: [0, .45, 1]);
+  static const black = Color(0xFF16181A), page = Color(0xFF1D2023), coal = Color(0xFF2A2E31), stone = Color(0xFF34393D), line = Color(0xFF3D4246);
+  static const gold = Color(0xFFDDB765), goldDeep = Color(0xFFB88A3B), cream = Color(0xFFF2EFE9), ink = Color(0xFF1B1710);
+  static const dim = Color(0xFFA3A5A6), inkDim = Color(0xFF5B4418), alert = Color(0xFFF08A78);
+  static const gild = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFC99B45), Color(0xFFF3D88F), Color(0xFFCB9E48)], stops: [0, .5, 1]);
+  static const backdrop = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF25292C), page, black], stops: [0, .45, 1]);
 }
 
+/// Titles. Sizes are given for the old, smaller-looking display face, hence the factor.
 TextStyle display(double size, {Color color = C.cream, FontWeight weight = FontWeight.w700}) =>
-    TextStyle(fontFamily: 'Markazi', fontSize: size, height: 1.3, color: color, fontWeight: weight, fontFamilyFallback: const ['Vazirmatn']);
+    TextStyle(fontFamily: 'Vazirmatn', fontSize: size * .74, height: 1.6, color: color, fontWeight: weight);
 const dimText = TextStyle(color: C.dim, fontSize: 13);
 
 ThemeData nobleTheme() {
-  OutlineInputBorder edge(Color c, [double w = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: c, width: w));
+  OutlineInputBorder edge(Color c, [double w = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: c, width: w));
   return ThemeData(
     brightness: Brightness.dark,
     fontFamily: 'Vazirmatn',
-    scaffoldBackgroundColor: C.black,
+    scaffoldBackgroundColor: Colors.transparent,
     canvasColor: C.stone,
-    colorScheme: const ColorScheme.dark(primary: C.gold, onPrimary: C.ink, secondary: C.gold, surface: C.coal, onSurface: C.cream, error: C.alert, outline: C.line),
+    colorScheme: const ColorScheme.dark(primary: C.gold, onPrimary: C.ink, secondary: C.gold, surface: C.page, onSurface: C.cream, error: C.alert, outline: C.line),
     textTheme: const TextTheme(bodyMedium: TextStyle(fontSize: 15, height: 1.75, color: C.cream), bodyLarge: TextStyle(fontSize: 16, height: 1.6, color: C.cream)),
     dividerTheme: const DividerThemeData(color: C.line, space: 1, thickness: 1),
     inputDecorationTheme: InputDecorationTheme(
@@ -31,6 +33,6 @@ ThemeData nobleTheme() {
       trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? C.gold : C.stone),
       trackOutlineColor: const WidgetStatePropertyAll(C.line),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(backgroundColor: C.coal, shape: RoundedRectangleBorder(side: BorderSide(color: C.line), borderRadius: BorderRadius.vertical(top: Radius.circular(28)))),
+    bottomSheetTheme: const BottomSheetThemeData(backgroundColor: C.page, shape: RoundedRectangleBorder(side: BorderSide(color: C.line), borderRadius: BorderRadius.vertical(top: Radius.circular(28)))),
   );
 }

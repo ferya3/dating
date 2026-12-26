@@ -80,7 +80,7 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
   Widget build(BuildContext context) {
     final status = ref.me['verification'];
     return Sheetless(back: true, title: 'تأیید هویت با سلفی', children: status == 'verified' ? const [Text('هویتت تأیید شده و نشانش کنار نامت است.', style: TextStyle(color: C.gold))] : status == 'pending' ? const [Text('سلفی‌ات در حال بررسی است.')] : pose != null ? [
-            Cream(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: [Text(pose!['text'], style: display(29, color: C.ink)), Text('در همین حالت یک سلفی بگیر. ${fa(pose!['minutes'])} دقیقه وقت داری.', style: const TextStyle(color: C.ink)), Btn('گرفتن سلفی', tone: Tone.ink, busy: busy, onTap: selfie)])),
+            Cream(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: [Text(pose!['text'], style: display(29, color: C.cream)), Text('در همین حالت یک سلفی بگیر. ${fa(pose!['minutes'])} دقیقه وقت داری.', style: const TextStyle(color: C.cream)), Btn('گرفتن سلفی', tone: Tone.gold, busy: busy, onTap: selfie)])),
           ] : [
             const Text('یک حالت تصادفی نشانت می‌دهیم و در همان حالت سلفی می‌گیری. یک انسان آن را با عکس‌های پروفایلت مقایسه می‌کند. سلفی رمزشده می‌ماند، به کسی نشان داده نمی‌شود و بعد از بررسی پاک می‌شود.', style: TextStyle(color: C.dim)), const SizedBox(height: 20),
             Btn('شروع', busy: busy, onTap: () => run(() async => pose = await ref.api.post('/verification/start'))),

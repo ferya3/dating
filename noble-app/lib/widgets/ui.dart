@@ -29,7 +29,7 @@ class Wordmark extends StatelessWidget {
   const Wordmark({super.key, this.size = 28});
   final double size;
   @override
-  Widget build(BuildContext context) => Text('NOBLE', textDirection: TextDirection.ltr, style: TextStyle(fontFamily: 'Cormorant', fontSize: size, letterSpacing: size * .24, height: 1.2));
+  Widget build(BuildContext context) => Text('NOBLE', textDirection: TextDirection.ltr, style: TextStyle(fontFamily: 'Marcellus', fontSize: size, letterSpacing: size * .14, height: 1.2, color: C.gold));
 }
 
 enum Tone { gold, line, plain, ink, danger }
@@ -43,8 +43,8 @@ class Btn extends StatelessWidget {
   final bool busy, wide;
   @override
   Widget build(BuildContext context) {
-    final color = switch (tone) { Tone.gold => C.ink, Tone.line => C.cream, Tone.plain => C.dim, Tone.ink => C.cream, Tone.danger => C.alert };
-    final edge = switch (tone) { Tone.line => C.gold.withValues(alpha: .45), Tone.danger => C.alert.withValues(alpha: .6), _ => null };
+    final color = switch (tone) { Tone.gold => C.ink, Tone.line => C.gold, Tone.plain => C.dim, Tone.ink => C.cream, Tone.danger => C.alert };
+    final edge = switch (tone) { Tone.line => C.gold.withValues(alpha: .75), Tone.danger => C.alert.withValues(alpha: .6), _ => null };
     final on = onTap != null && !busy;
     return Semantics(
       container: true, button: true, enabled: on,
@@ -53,9 +53,9 @@ class Btn extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           child: Ink(
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), gradient: tone == Tone.gold ? C.gild : null, color: tone == Tone.ink ? C.ink : null, border: edge == null ? null : Border.all(color: edge)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(40), gradient: tone == Tone.gold ? C.gild : null, color: tone == Tone.ink ? C.ink : null, border: edge == null ? null : Border.all(color: edge)),
             child: InkWell(
-              borderRadius: BorderRadius.circular(12), onTap: on ? onTap : null,
+              borderRadius: BorderRadius.circular(40), onTap: on ? onTap : null,
               child: Container(
                 constraints: const BoxConstraints(minHeight: 50), width: wide ? double.infinity : null, padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                 child: Row(mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -73,12 +73,13 @@ class Btn extends StatelessWidget {
 }
 
 class RoundBtn extends StatelessWidget {
-  const RoundBtn(this.label, this.icon, {super.key, required this.onTap, this.size = 48, this.gold = false, this.bare = false});
+  const RoundBtn(this.label, this.icon, {super.key, required this.onTap, this.size = 48, this.gold = false, this.bare = false, this.tint});
   final String label;
   final IconData icon;
   final VoidCallback? onTap;
   final double size;
   final bool gold, bare;
+  final Color? tint;
   @override
   Widget build(BuildContext context) => Tooltip(
         message: label, excludeFromSemantics: true,
@@ -91,7 +92,7 @@ class RoundBtn extends StatelessWidget {
               child: Ink(
                 width: size, height: size,
                 decoration: BoxDecoration(shape: BoxShape.circle, gradient: gold ? C.gild : null, color: gold || bare ? null : C.black.withValues(alpha: .8), border: gold || bare ? null : Border.all(color: C.line)),
-                child: InkWell(customBorder: const CircleBorder(), onTap: onTap, child: Icon(icon, size: size * .42, color: gold ? C.ink : C.cream)),
+                child: InkWell(customBorder: const CircleBorder(), onTap: onTap, child: Icon(icon, size: bare ? 25 : size * .42, color: gold ? C.ink : tint ?? C.cream)),
               ),
             ),
           ),
@@ -205,7 +206,7 @@ class Cream extends StatelessWidget {
   const Cream({super.key, required this.child});
   final Widget child;
   @override
-  Widget build(BuildContext context) => Container(width: double.infinity, padding: const EdgeInsets.all(22), decoration: BoxDecoration(color: C.cream, borderRadius: BorderRadius.circular(18)), child: DefaultTextStyle.merge(style: const TextStyle(color: C.ink), child: child));
+  Widget build(BuildContext context) => Container(width: double.infinity, padding: const EdgeInsets.all(22), decoration: BoxDecoration(color: C.coal, borderRadius: BorderRadius.circular(22), border: Border.all(color: C.gold.withValues(alpha: .7))), child: child);
 }
 
 class Blank extends StatelessWidget {

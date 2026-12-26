@@ -16,7 +16,7 @@ class _MarkPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final k = size.width / 100;
-    final pen = Paint()..style = PaintingStyle.stroke..strokeWidth = 5 * k..shader = C.gild.createShader(Offset.zero & size);
+    final pen = Paint()..style = PaintingStyle.stroke..strokeWidth = 5 * k..shader = C.fill.createShader(Offset.zero & size);
     for (final x in const [40.0, 60.0]) {
       canvas.drawPath(Path()..addPolygon([Offset(x * k, 8 * k), Offset((x + 28) * k, 50 * k), Offset(x * k, 92 * k), Offset((x - 28) * k, 50 * k)], true), pen);
     }
@@ -29,13 +29,13 @@ class Wordmark extends StatelessWidget {
   const Wordmark({super.key, this.size = 28});
   final double size;
   @override
-  Widget build(BuildContext context) => Text('NOBLE', textDirection: TextDirection.ltr, style: TextStyle(fontFamily: 'Marcellus', fontSize: size, letterSpacing: size * .14, height: 1.2, color: C.gold));
+  Widget build(BuildContext context) => Text('NOBLE', textDirection: TextDirection.ltr, style: TextStyle(fontFamily: 'Marcellus', fontSize: size, letterSpacing: size * .14, height: 1.2, color: C.accent));
 }
 
-enum Tone { gold, line, plain, ink, danger }
+enum Tone { accent, line, plain, ink, danger }
 
 class Btn extends StatelessWidget {
-  const Btn(this.label, {super.key, required this.onTap, this.tone = Tone.gold, this.icon, this.busy = false, this.wide = true});
+  const Btn(this.label, {super.key, required this.onTap, this.tone = Tone.accent, this.icon, this.busy = false, this.wide = true});
   final String label;
   final VoidCallback? onTap;
   final Tone tone;
@@ -43,8 +43,8 @@ class Btn extends StatelessWidget {
   final bool busy, wide;
   @override
   Widget build(BuildContext context) {
-    final color = switch (tone) { Tone.gold => C.ink, Tone.line => C.gold, Tone.plain => C.dim, Tone.ink => C.cream, Tone.danger => C.alert };
-    final edge = switch (tone) { Tone.line => C.gold.withValues(alpha: .75), Tone.danger => C.alert.withValues(alpha: .6), _ => null };
+    final color = switch (tone) { Tone.accent => C.onFill, Tone.line => C.accent, Tone.plain => C.dim, Tone.ink => C.cream, Tone.danger => C.alert };
+    final edge = switch (tone) { Tone.line => C.accent.withValues(alpha: .75), Tone.danger => C.alert.withValues(alpha: .6), _ => null };
     final on = onTap != null && !busy;
     return Semantics(
       container: true, button: true, enabled: on,
@@ -53,7 +53,7 @@ class Btn extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           child: Ink(
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(40), gradient: tone == Tone.gold ? C.gild : null, color: tone == Tone.ink ? C.ink : null, border: edge == null ? null : Border.all(color: edge)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(40), gradient: tone == Tone.accent ? C.fill : null, color: tone == Tone.ink ? C.black : null, border: edge == null ? null : Border.all(color: edge)),
             child: InkWell(
               borderRadius: BorderRadius.circular(40), onTap: on ? onTap : null,
               child: Container(
@@ -73,12 +73,12 @@ class Btn extends StatelessWidget {
 }
 
 class RoundBtn extends StatelessWidget {
-  const RoundBtn(this.label, this.icon, {super.key, required this.onTap, this.size = 48, this.gold = false, this.bare = false, this.tint});
+  const RoundBtn(this.label, this.icon, {super.key, required this.onTap, this.size = 48, this.accent = false, this.bare = false, this.tint});
   final String label;
   final IconData icon;
   final VoidCallback? onTap;
   final double size;
-  final bool gold, bare;
+  final bool accent, bare;
   final Color? tint;
   @override
   Widget build(BuildContext context) => Tooltip(
@@ -91,8 +91,8 @@ class RoundBtn extends StatelessWidget {
               color: Colors.transparent, shape: const CircleBorder(),
               child: Ink(
                 width: size, height: size,
-                decoration: BoxDecoration(shape: BoxShape.circle, gradient: gold ? C.gild : null, color: gold || bare ? null : C.black.withValues(alpha: .8), border: gold || bare ? null : Border.all(color: C.line)),
-                child: InkWell(customBorder: const CircleBorder(), onTap: onTap, child: Icon(icon, size: bare ? 25 : size * .42, color: gold ? C.ink : tint ?? C.cream)),
+                decoration: BoxDecoration(shape: BoxShape.circle, gradient: accent ? C.fill : null, color: accent || bare ? null : C.stone.withValues(alpha: .92)),
+                child: InkWell(customBorder: const CircleBorder(), onTap: onTap, child: Icon(icon, size: bare ? 25 : size * .42, color: accent ? C.onFill : tint ?? C.cream)),
               ),
             ),
           ),
@@ -170,8 +170,8 @@ class Choices extends StatelessWidget {
                   onTap: full ? null : () => onChanged(max == 1 ? [id] : on ? value.where((v) => v != id).toList() : [...value, id]),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 160), padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 9),
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(40), gradient: on ? C.gild : null, border: Border.all(color: on ? Colors.transparent : C.line)),
-                    child: Text(o['label'], style: TextStyle(color: on ? C.ink : full ? C.dim : C.cream, fontWeight: on ? FontWeight.w700 : null)),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(40), gradient: on ? C.fill : null, border: Border.all(color: on ? Colors.transparent : C.line)),
+                    child: Text(o['label'], style: TextStyle(color: on ? C.onFill : full ? C.dim : C.cream, fontWeight: on ? FontWeight.w700 : null)),
                   ),
                 ),
               );
@@ -206,7 +206,7 @@ class Cream extends StatelessWidget {
   const Cream({super.key, required this.child});
   final Widget child;
   @override
-  Widget build(BuildContext context) => Container(width: double.infinity, padding: const EdgeInsets.all(22), decoration: BoxDecoration(color: C.coal, borderRadius: BorderRadius.circular(22), border: Border.all(color: C.gold.withValues(alpha: .7))), child: child);
+  Widget build(BuildContext context) => Container(width: double.infinity, padding: const EdgeInsets.all(22), decoration: BoxDecoration(color: C.coal, borderRadius: BorderRadius.circular(22), border: Border.all(color: C.accent.withValues(alpha: .7))), child: child);
 }
 
 class Blank extends StatelessWidget {
@@ -251,12 +251,12 @@ class Sheetless extends StatelessWidget {
   final Widget? bottom;
   @override
   Widget build(BuildContext context) {
-    final list = ListView(padding: const EdgeInsets.fromLTRB(18, 14, 18, 36), children: [
+    final list = ListView(padding: EdgeInsets.fromLTRB(18, 14, 18, 36 + (bottom == null ? MediaQuery.paddingOf(context).bottom : 0)), children: [
       Row(children: [if (back) Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: RoundBtn('برگشت', Icons.arrow_back_rounded, size: 42, bare: true, onTap: () => Navigator.maybePop(context))), Expanded(child: Semantics(header: true, child: Text(title, style: display(34)))), ...actions]),
       const SizedBox(height: 16), ...children,
     ]);
     return Scaffold(
-      body: SafeArea(bottom: bottom == null, child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 620), child: onRefresh == null ? list : RefreshIndicator(color: C.gold, backgroundColor: C.stone, onRefresh: onRefresh!, child: list)))),
+      body: SafeArea(bottom: false, child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 620), child: onRefresh == null ? list : RefreshIndicator(color: C.accent, backgroundColor: C.stone, onRefresh: onRefresh!, child: list)))),
       bottomNavigationBar: bottom == null ? null : Container(decoration: const BoxDecoration(color: C.black, border: Border(top: BorderSide(color: C.line))), padding: EdgeInsets.fromLTRB(18, 12, 18, 12 + MediaQuery.paddingOf(context).bottom), child: Center(heightFactor: 1, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 584), child: bottom))),
     );
   }
@@ -282,9 +282,9 @@ Future<T?> openSheet<T>(BuildContext context, {required String title, required W
 Future<bool> ask(BuildContext context, String title, String text, String yes, {bool danger = false}) async =>
     await openSheet<bool>(context, title: title, builder: (context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(text, style: const TextStyle(color: C.dim)), const SizedBox(height: 20),
-          Btn(yes, tone: danger ? Tone.danger : Tone.gold, onTap: () => Navigator.pop(context, true)), Btn('نه، برگرد', tone: Tone.plain, onTap: () => Navigator.pop(context, false)),
+          Btn(yes, tone: danger ? Tone.danger : Tone.accent, onTap: () => Navigator.pop(context, true)), Btn('نه، برگرد', tone: Tone.plain, onTap: () => Navigator.pop(context, false)),
         ])) ?? false;
 
 void tell(BuildContext context, String text) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(text, style: const TextStyle(fontFamily: 'Vazirmatn', color: C.ink)), backgroundColor: C.cream, behavior: SnackBarBehavior.floating));
+  ..showSnackBar(SnackBar(content: Text(text, style: const TextStyle(fontFamily: 'Vazirmatn', color: C.cream)), backgroundColor: C.stone, behavior: SnackBarBehavior.floating));

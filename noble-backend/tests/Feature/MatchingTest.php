@@ -142,6 +142,23 @@ class MatchingTest extends TestCase
         $this->assertEquals($before->sortKeys()->all(), collect($after)->pluck('compatibility.score', 'id')->sortKeys()->all());
     }
 
+    public function test_discovery_can_be_ordered(): void
+    {
+        $me = $this->member();
+        $far = $this->man(['city_id' => 'tabriz']);
+        $loved = $this->man(['city_id' => 'qom']);
+        $near = $this->man(['city_id' => 'karaj']);
+        foreach ([$far, $loved, $near] as $age => $u) {
+            $u->forceFill(['created_at' => now()->subDays($age)])->save();
+        }
+        $this->as($this->member())->postJson('/api/v1/likes', ['user_id' => $loved->id, 'kind' => 'like'])->assertOk();
+        $order = fn ($sort) => array_column($this->as($me)->getJson("/api/v1/discover?sort=$sort")->assertOk()->json('people'), 'id');
+        $this->assertSame([$far->id, $loved->id, $near->id], $order('new'));
+        $this->assertSame([$near->id, $loved->id, $far->id], $order('nearby'));
+        $this->assertSame($loved->id, $order('popular')[0]);
+        $this->as($me)->getJson('/api/v1/discover?sort=rich')->assertStatus(422);
+    }
+
     public function test_search_filters(): void
     {
         $me = $this->member();

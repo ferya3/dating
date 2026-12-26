@@ -24,6 +24,6 @@ export default function News() {
   return (
     <div className="mx-auto max-w-xl"><h1 className="mb-4 text-4xl">اعلان‌ها</h1>
       {q.isPending ? <State busy /> : q.isError ? <State title="بارگذاری نشد" note={errorText(q.error)}><Button onClick={() => q.refetch()}>تلاش دوباره</Button></State> : !list.length ? <State title="خبر تازه‌ای نیست" note="پسندها، آشنایی‌ها و نتیجه‌ی بررسی عکس‌هایت این‌جا می‌آید." />
-        : <ul className="divide-y divide-line">{list.map((n) => { const [Icon, text, href] = NEWS[n.type]!; return <li key={n.id}><Link href={href} className="flex items-center gap-4 py-4"><Icon className={cx("size-6 shrink-0", n.read_at ? "text-dim" : "text-gold")} strokeWidth={1.6} aria-hidden /><span className={cx("grow", !n.read_at && "font-bold")}>{text}</span><time className="text-xs text-dim">{when(n.created_at)}</time></Link></li>; })}</ul>}</div>
+        : <ul className="divide-y divide-line">{list.map((n) => { const [Icon, text, href] = NEWS[n.type]!; return <li key={n.id}><Link href={href} className="flex items-center gap-4 py-4"><Icon className={cx("size-6 shrink-0", n.read_at ? "text-dim" : "text-accent")} strokeWidth={1.6} aria-hidden /><span className={cx("grow", !n.read_at && "font-bold")}>{text}</span><time className="text-xs text-dim">{when(n.created_at)}</time></Link></li>; })}</ul>}</div>
   );
 }

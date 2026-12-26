@@ -55,7 +55,7 @@ class _SetupState extends ConsumerState<Setup> {
   Widget build(BuildContext context) {
     final c = ref.catalog, me = ref.me, born = birthDate(y.text, month ?? '', dd.text);
     final ready = switch (step) { 0 => d.name.text.trim().length > 1 && born != null && gender != null && d.v['city_id'] != null, 1 => d.v['intent'] != null && d.v['seeking'] != null, 2 => d.v['interests'].length >= 3, 3 => terms && sensitive, _ => (me['photos'] as List).isNotEmpty };
-    Widget consent(bool on, ValueChanged<bool> set, String text) => MergeSemantics(child: InkWell(onTap: () => setState(() => set(!on)), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Checkbox(value: on, onChanged: (v) => setState(() => set(v!)), activeColor: C.gold, checkColor: C.ink), Expanded(child: Padding(padding: const EdgeInsets.only(top: 9), child: Text(text, style: const TextStyle(fontSize: 14))))])));
+    Widget consent(bool on, ValueChanged<bool> set, String text) => MergeSemantics(child: InkWell(onTap: () => setState(() => set(!on)), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Checkbox(value: on, onChanged: (v) => setState(() => set(v!)), activeColor: C.accent, checkColor: C.onFill), Expanded(child: Padding(padding: const EdgeInsets.only(top: 9), child: Text(text, style: const TextStyle(fontSize: 14))))])));
     final fields = switch (step) {
       0 => [
           Field('نام یا نام مستعار', controller: d.name, max: 30, hint: 'لازم نیست نام خانوادگی بنویسی.', onChanged: (_) => changed()),
@@ -81,7 +81,7 @@ class _SetupState extends ConsumerState<Setup> {
           if (step > 0 && step < 4) Btn('قبلی', wide: false, tone: Tone.plain, onTap: () => setState(() => step--)),
         ]),
       ]), children: [
-        Semantics(label: 'مرحله‌ی ${fa(step + 1)} از ۶', child: Row(spacing: 5, children: [for (var i = 0; i < 6; i++) Expanded(child: Container(height: 4, decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), color: i <= step ? C.gold : C.stone)))])),
+        Semantics(label: 'مرحله‌ی ${fa(step + 1)} از ۶', child: Row(spacing: 5, children: [for (var i = 0; i < 6; i++) Expanded(child: Container(height: 4, decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), color: i <= step ? C.accent : C.stone)))])),
         const SizedBox(height: 6), for (final f in fields) Padding(padding: const EdgeInsets.only(top: 18), child: f),
       ]),
     );

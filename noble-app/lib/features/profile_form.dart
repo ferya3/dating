@@ -119,12 +119,12 @@ class _PhotoGridState extends ConsumerState<PhotoGrid> {
             Pic(p['url'], label: 'عکس ${fa(i + 1)} تو'),
             if (p['status'] != 'approved') Positioned(top: 0, left: 0, right: 0, child: Container(color: C.black.withValues(alpha: .75), padding: const EdgeInsets.all(3), child: Text(p['status'] == 'rejected' ? 'رد شد' : 'در حال بررسی', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: p['status'] == 'rejected' ? C.alert : C.cream)))),
             Positioned(bottom: 5, left: 5, right: 5, child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              RoundBtn(i == 0 ? 'عکس اصلی' : 'اصلی کردن این عکس', Icons.star_outline_rounded, size: 38, gold: i == 0, onTap: busy ? null : () { if (i > 0) run(() => ref.api.post('/photos/${p['id']}/main')); }),
+              RoundBtn(i == 0 ? 'عکس اصلی' : 'اصلی کردن این عکس', Icons.star_outline_rounded, size: 38, accent: i == 0, onTap: busy ? null : () { if (i > 0) run(() => ref.api.post('/photos/${p['id']}/main')); }),
               RoundBtn('حذف این عکس', Icons.delete_outline_rounded, size: 38, onTap: busy ? null : () async { if (await ask(context, 'عکس حذف شود؟', 'این کار برگشت ندارد.', 'حذف', danger: true)) await run(() => ref.api.delete('/photos/${p['id']}')); }),
             ])),
           ])),
         if (photos.length < 6)
-          Semantics(button: true, child: InkWell(borderRadius: BorderRadius.circular(14), onTap: busy ? null : add, child: Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: C.gold.withValues(alpha: .06), border: Border.all(color: C.gold.withValues(alpha: .5))), child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 6, children: [const Icon(Icons.add_a_photo_outlined, color: C.gold), Text(busy ? 'کمی صبر کن…' : 'افزودن عکس', style: const TextStyle(color: C.gold, fontSize: 14))])))),
+          Semantics(button: true, child: InkWell(borderRadius: BorderRadius.circular(14), onTap: busy ? null : add, child: Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: C.accent.withValues(alpha: .06), border: Border.all(color: C.accent.withValues(alpha: .5))), child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 6, children: [const Icon(Icons.add_a_photo_outlined, color: C.accent), Text(busy ? 'کمی صبر کن…' : 'افزودن عکس', style: const TextStyle(color: C.accent, fontSize: 14))])))),
       ]),
       if (error != null) Text(error!, style: const TextStyle(color: C.alert)),
       const Text('هر عکس بعد از تأیید همکاران ما به دیگران نشان داده می‌شود. مکان و مشخصات گوشی از داخل فایل پاک می‌شود.', style: dimText),
@@ -167,9 +167,9 @@ class _QuizState extends ConsumerState<Quiz> {
   Widget build(BuildContext context) {
     final questions = ref.catalog.list('questions'), q = questions[i];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: [
-      LinearProgressIndicator(value: (i + 1) / questions.length, minHeight: 4, color: C.gold, backgroundColor: C.stone, borderRadius: BorderRadius.circular(4)),
+      LinearProgressIndicator(value: (i + 1) / questions.length, minHeight: 4, color: C.accent, backgroundColor: C.stone, borderRadius: BorderRadius.circular(4)),
       ConstrainedBox(constraints: const BoxConstraints(minHeight: 110), child: Padding(padding: const EdgeInsets.only(top: 12), child: Text(q['body'], style: display(29, weight: FontWeight.w500)))),
-      for (final (k, w) in const ['اصلاً', 'کم', 'تا حدی', 'زیاد', 'کاملاً'].indexed) Btn(w, tone: answers[q['id']] == k + 1 ? Tone.gold : Tone.line, onTap: () => pick(q['id'], k + 1, questions.length)),
+      for (final (k, w) in const ['اصلاً', 'کم', 'تا حدی', 'زیاد', 'کاملاً'].indexed) Btn(w, tone: answers[q['id']] == k + 1 ? Tone.accent : Tone.line, onTap: () => pick(q['id'], k + 1, questions.length)),
       if (error != null) Text(error!, style: const TextStyle(color: C.alert)),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Btn('پرسش قبل', wide: false, tone: Tone.plain, onTap: i == 0 ? null : () => setState(() => i--)), Text('${fa(i + 1)} از ${fa(questions.length)}', style: dimText)]),
       const Text('جواب‌هایت به کسی نشان داده نمی‌شود؛ فقط در درصد سازگاری اثر دارد.', style: dimText),

@@ -7,7 +7,8 @@ import '../widgets/ui.dart';
 import 'actions.dart';
 
 class SearchPage extends ConsumerStatefulWidget {
-  const SearchPage({super.key});
+  const SearchPage({super.key, this.back = true});
+  final bool back;
   @override
   ConsumerState<SearchPage> createState() => _SearchPageState();
 }
@@ -52,7 +53,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   Widget build(BuildContext context) {
     final c = ref.catalog;
     Widget pick(String k, String label, String group) => Pick(label, empty: 'همه', options: c.list(group), value: filters[k], onChanged: (v) => put(k, v));
-    return Sheetless(back: true, title: 'جست‌وجو', children: [
+    return Sheetless(back: widget.back, title: 'جست‌وجو', children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 10, children: [
         Expanded(child: Pick('استان', empty: 'همه', options: c.list('provinces'), value: filters['province'], onChanged: (v) { filters['city_id'] = null; put('province', v); })),
         Expanded(child: Pick('شهر', empty: filters['province'] == null ? 'اول استان' : 'همه', options: c.list('cities').where((o) => o['province'] == filters['province']).toList(), value: filters['city_id'], onChanged: (v) => put('city_id', v))),

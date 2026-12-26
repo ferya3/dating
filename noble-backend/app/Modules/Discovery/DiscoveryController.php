@@ -11,6 +11,7 @@ use App\Modules\Users\User;
 use App\Shared\ApiError;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -22,14 +23,23 @@ class DiscoveryController
 
     public function discover(Request $request)
     {
+        $sort = $request->validate(['sort' => 'nullable|in:all,new,nearby,popular'])['sort'] ?? 'all';
         $me = $request->user();
         $left = LikeController::left($me);
         if ($me->profile->hidden) {
             return ['people' => [], 'likes_left' => $left, 'reason' => 'hidden'];
         }
-        $pool = Visible::unmet(Visible::fresh(Visible::suitableFor($me), $me), $me)->orderByDesc('tu.last_active_at')->limit(self::POOL)->get(['tu.id', 'tu.last_active_at', 'tp.verified_at']);
+        $people = Visible::unmet(Visible::fresh(Visible::suitableFor($me), $me), $me);
+        // Only the order differs: how many likes someone has is never sent to anyone.
+        match ($sort) {
+            'new' => $people->orderByDesc('tu.created_at'),
+            'nearby' => $people->orderByRaw('st_distance(tc.point, (select point from cities where id = ?))', [$me->profile->city_id]),
+            'popular' => $people->orderByDesc(DB::table('likes as pl')->selectRaw('count(*)')->whereColumn('pl.to_id', 'tu.id')->where('pl.kind', 'like')->where('pl.created_at', '>', now()->subDays(30))),
+            default => null,
+        };
+        $pool = $people->orderByDesc('tu.last_active_at')->limit($sort === 'all' ? self::POOL : 15)->get(['tu.id', 'tu.last_active_at', 'tp.verified_at']);
 
-        return ['people' => $this->rank($me, $pool, 15), 'likes_left' => $left, 'reason' => null];
+        return ['people' => $sort === 'all' ? $this->rank($me, $pool, 15) : $this->cards($me, $pool->pluck('id'), $this->compatibility->between($me, $pool->pluck('id')->all())), 'likes_left' => $left, 'reason' => null];
     }
 
     public function search(Request $request)
@@ -115,6 +125,12 @@ class DiscoveryController
         $priority = Tier::priorities($rows->pluck('id')->all());
         $order = $rows->sortByDesc(fn ($r) => $scores[$r->id]['score'] + ($priority[$r->id] ?? 0) * 6 + ($r->verified_at ? 4 : 0)
             - min(12, Carbon::parse($r->last_active_at)->diffInDays(now()) / 2))->take($take)->pluck('id');
+
+        return $this->cards($me, $order, $scores);
+    }
+
+    private function cards(User $me, Collection $order, array $scores): array
+    {
         $cards = Cards::for($me, $order->all());
 
         return $order->map(fn ($id) => [...$cards[$id], 'compatibility' => $this->shape($me, $scores[$id])])->values()->all();

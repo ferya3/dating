@@ -68,8 +68,8 @@ export function PhotoGrid() {
       <ul className="grid grid-cols-3 gap-3">
         {photos.map((p, i) => <li key={p.id} className="relative aspect-[3/4] overflow-hidden rounded-xl border border-line"><Photo url={p.url} alt={`عکس ${fa(i + 1)} تو`} />
           {p.status !== "approved" && <span className={`absolute inset-x-0 top-0 bg-black/75 py-1 text-center text-xs ${p.status === "rejected" ? "text-alert" : ""}`}>{p.status === "rejected" ? "رد شد" : "در حال بررسی"}</span>}
-          <div className="absolute inset-x-0 bottom-0 flex justify-between bg-gradient-to-t from-black/85 p-1.5"><Round size={36} icon={Star} gold={i === 0} label={i === 0 ? "عکس اصلی" : "اصلی کردن این عکس"} disabled={busy} onClick={() => i && run(() => api("POST", `/photos/${p.id}/main`))} /><Round size={36} icon={Trash2} label="حذف این عکس" disabled={busy} onClick={async () => { if (await ask("عکس حذف شود؟", "این کار برگشت ندارد.", "حذف", true)) run(() => api("DELETE", `/photos/${p.id}`)); }} /></div></li>)}
-        {photos.length < 6 && <li><button type="button" onClick={() => input.current?.click()} disabled={busy} className="grid aspect-[3/4] w-full place-content-center justify-items-center gap-2 rounded-xl border border-dashed border-gold/50 text-gold hover:bg-gold/5 disabled:opacity-50"><Upload className="size-6" aria-hidden />{busy ? "کمی صبر کن…" : "افزودن عکس"}</button></li>}
+          <div className="absolute inset-x-0 bottom-0 flex justify-between bg-gradient-to-t from-black/85 p-1.5"><Round size={36} icon={Star} accent={i === 0} label={i === 0 ? "عکس اصلی" : "اصلی کردن این عکس"} disabled={busy} onClick={() => i && run(() => api("POST", `/photos/${p.id}/main`))} /><Round size={36} icon={Trash2} label="حذف این عکس" disabled={busy} onClick={async () => { if (await ask("عکس حذف شود؟", "این کار برگشت ندارد.", "حذف", true)) run(() => api("DELETE", `/photos/${p.id}`)); }} /></div></li>)}
+        {photos.length < 6 && <li><button type="button" onClick={() => input.current?.click()} disabled={busy} className="grid aspect-[3/4] w-full place-content-center justify-items-center gap-2 rounded-xl border border-dashed border-accent/50 text-accent hover:bg-accent/5 disabled:opacity-50"><Upload className="size-6" aria-hidden />{busy ? "کمی صبر کن…" : "افزودن عکس"}</button></li>}
       </ul>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; const body = new FormData(); body.append("photo", f); run(() => api("POST", "/photos", body)); }} />
       {error && <p role="alert" className="text-sm text-alert">{error}</p>}
@@ -97,9 +97,9 @@ export function Quiz({ onSaved }: { onSaved: () => void }) {
   const words = ["اصلاً", "کم", "تا حدی", "زیاد", "کاملاً"];
   return (
     <div className="grid gap-6">
-      <div className="h-1 rounded-full bg-stone" role="progressbar" aria-valuenow={i + 1} aria-valuemin={1} aria-valuemax={questions.length} aria-label="پیشرفت"><div className="gild h-full rounded-full transition-all" style={{ width: `${((i + 1) / questions.length) * 100}%` }} /></div>
+      <div className="h-1 rounded-full bg-stone" role="progressbar" aria-valuenow={i + 1} aria-valuemin={1} aria-valuemax={questions.length} aria-label="پیشرفت"><div className="red-fill h-full rounded-full transition-all" style={{ width: `${((i + 1) / questions.length) * 100}%` }} /></div>
       <p className="min-h-28 font-display text-3xl leading-snug" aria-live="polite">{q.body}</p>
-      <div className="grid gap-2">{words.map((w, k) => <Button key={w} tone={answers[q.id] === k + 1 ? "gold" : "line"} disabled={busy} onClick={() => pick(k + 1)}>{w}</Button>)}</div>
+      <div className="grid gap-2">{words.map((w, k) => <Button key={w} tone={answers[q.id] === k + 1 ? "accent" : "line"} disabled={busy} onClick={() => pick(k + 1)}>{w}</Button>)}</div>
       {error && <p role="alert" className="text-alert">{error}</p>}
       <div className="flex justify-between text-sm text-dim"><Button tone="plain" className="px-0" disabled={!i} onClick={() => setI(i - 1)}>پرسش قبل</Button><span className="self-center">{fa(i + 1)} از {fa(questions.length)}</span></div>
       <p className="text-sm text-dim">جواب‌هایت به کسی نشان داده نمی‌شود؛ فقط در درصد سازگاری اثر دارد.</p>

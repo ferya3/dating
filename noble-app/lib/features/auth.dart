@@ -16,7 +16,7 @@ class Welcome extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         body: Stack(fit: StackFit.expand, children: [
           const CustomPaint(painter: _Lines()),
-          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [C.black, Color(0xE60B0A08), Color(0x000B0A08)], stops: [0, .42, .8]))),
+          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [C.black, Color(0xE6070707), Color(0x00070707)], stops: [0, .42, .8]))),
           SafeArea(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: LayoutBuilder(builder: (context, box) => SingleChildScrollView(padding: const EdgeInsets.all(26), child: ConstrainedBox(constraints: BoxConstraints(minHeight: box.maxHeight - 52), child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Row(children: [Mark(size: 38), SizedBox(width: 14), Wordmark()]),
             const SizedBox(height: 60),
@@ -25,7 +25,7 @@ class Welcome extends StatelessWidget {
               const Text('هدفت را بگو، چند پرسش را جواب بده و ببین با چه کسانی واقعاً هم‌مسیری. برای آشنایی یا برای ازدواج.', style: TextStyle(fontSize: 16.5, height: 1.9)), const SizedBox(height: 24),
               Btn('ورود یا ثبت‌نام', onTap: () => go(context, const Login())), const SizedBox(height: 14),
               const Text('فقط برای ۱۸ سال به بالا. موقعیت مکانی‌ات را نمی‌گیریم؛ فقط شهرت را می‌پرسیم.', style: dimText),
-              Align(alignment: AlignmentDirectional.centerStart, child: TextButton(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: openTerms, child: const Text('قوانین و حریم خصوصی', style: TextStyle(color: C.gold, fontFamily: 'Vazirmatn')))),
+              Align(alignment: AlignmentDirectional.centerStart, child: TextButton(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: openTerms, child: const Text('قوانین و حریم خصوصی', style: TextStyle(color: C.accent, fontFamily: 'Vazirmatn')))),
             ]),
           ]))))))),
         ]),
@@ -41,7 +41,7 @@ class _Lines extends CustomPainter {
     final at = s.height * .3;
     for (var i = 0; i < 11; i++) {
       final k = 60.0 + i * 38;
-      final pen = Paint()..style = PaintingStyle.stroke..strokeWidth = i == 3 ? 1.6 : .7..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0x90ECD3A0), Color(0x10A57F43)]).createShader(Offset.zero & s);
+      final pen = Paint()..style = PaintingStyle.stroke..strokeWidth = i == 3 ? 1.6 : .7..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xA0C4281F), Color(0x104A0C09)]).createShader(Offset.zero & s);
       for (final x in [s.width * .36, s.width * .64]) {
         canvas.drawPath(Path()..addPolygon([Offset(x, at - k), Offset(x + k * .66, at), Offset(x, at + k), Offset(x - k * .66, at)], true), pen);
       }

@@ -33,7 +33,7 @@ class _NewsPageState extends ConsumerState<NewsPage> {
             if (list.isEmpty) const Padding(padding: EdgeInsets.only(top: 70), child: Blank('خبر تازه‌ای نیست', note: 'پسندها، آشنایی‌ها و نتیجه‌ی بررسی عکس‌هایت این‌جا می‌آید.')),
             for (final n in list) ...[
               Padding(padding: const EdgeInsets.symmetric(vertical: 13), child: Row(spacing: 14, children: [
-                Icon(_news[n['type']]!.$1, color: n['read_at'] == null ? C.gold : C.dim), Expanded(child: Text(_news[n['type']]!.$2, style: TextStyle(fontWeight: n['read_at'] == null ? FontWeight.w700 : null))), Text(when(n['created_at']), style: dimText),
+                Icon(_news[n['type']]!.$1, color: n['read_at'] == null ? C.accent : C.dim), Expanded(child: Text(_news[n['type']]!.$2, style: TextStyle(fontWeight: n['read_at'] == null ? FontWeight.w700 : null))), Text(when(n['created_at']), style: dimText),
               ])), const Divider(),
             ],
           ]),

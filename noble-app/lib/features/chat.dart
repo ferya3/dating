@@ -191,7 +191,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.line))), padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(spacing: 10, children: [
               RoundBtn('برگشت', Icons.arrow_back_rounded, size: 42, bare: true, onTap: () => Navigator.maybePop(context)),
-              Expanded(child: InkWell(onTap: () => go(context, PersonPage(p)), child: Row(spacing: 11, children: [Avatar(p.photos.firstOrNull, size: 46), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [NameLine(p, size: 23), if (typing) const Text('در حال نوشتن…', style: TextStyle(color: C.gold, fontSize: 12, height: 1.2))]))]))),
+              Expanded(child: InkWell(onTap: () => go(context, PersonPage(p)), child: Row(spacing: 11, children: [Avatar(p.photos.firstOrNull, size: 46), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [NameLine(p, size: 23), if (typing) const Text('در حال نوشتن…', style: TextStyle(color: C.accent, fontSize: 12, height: 1.2))]))]))),
               RoundBtn('گزینه‌های ${p.name}', Icons.more_horiz_rounded, size: 42, onTap: () => openSafety(context, ref, p, conversation: id, onGone: () { if (mounted) Navigator.pop(this.context); })),
             ]),
           ),
@@ -210,14 +210,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                   ),
           ),
           if (locked) Container(
-            margin: const EdgeInsets.fromLTRB(12, 6, 12, 14), padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13), decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: C.coal, border: Border.all(color: C.gold.withValues(alpha: .4))),
-            child: Row(spacing: 12, children: [const Icon(Icons.hourglass_empty_rounded, color: C.gold, size: 22), Expanded(child: Text(waiting ? 'پیامت رسید. وقتی ${p.name} جواب بدهد، دوباره می‌توانی بنویسی.' : 'در حال فرستادن…', style: const TextStyle(fontSize: 14, height: 1.6)))]),
+            margin: const EdgeInsets.fromLTRB(12, 6, 12, 14), padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13), decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: C.coal, border: Border.all(color: C.accent.withValues(alpha: .4))),
+            child: Row(spacing: 12, children: [const Icon(Icons.hourglass_empty_rounded, color: C.accent, size: 22), Expanded(child: Text(waiting ? 'پیامت رسید. وقتی ${p.name} جواب بدهد، دوباره می‌توانی بنویسی.' : 'در حال فرستادن…', style: const TextStyle(fontSize: 14, height: 1.6)))]),
           ) else Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
             child: Row(crossAxisAlignment: CrossAxisAlignment.end, spacing: 8, children: [
               RoundBtn('فرستادن عکس', Icons.add_photo_alternate_outlined, onTap: imaging || id == null ? null : image),
               Expanded(child: Semantics(label: 'پیام', child: TextField(key: const ValueKey('message'), controller: text, minLines: 1, maxLines: 5, maxLength: 2000, onChanged: type, buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null, decoration: const InputDecoration(hintText: 'پیام…', contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 11))))),
-              RoundBtn('فرستادن', Icons.arrow_upward_rounded, gold: true, onTap: text.text.trim().isEmpty ? null : send),
+              RoundBtn('فرستادن', Icons.arrow_upward_rounded, accent: true, onTap: text.text.trim().isEmpty ? null : send),
             ]),
           ),
         ]))),
@@ -241,17 +241,17 @@ class _BubbleState extends State<_Bubble> {
   late bool shown = widget.mine;
   @override
   Widget build(BuildContext context) {
-    final mine = widget.mine, ink = mine ? C.ink : C.cream;
+    final mine = widget.mine, ink = mine ? C.onFill : C.cream;
     return Align(
       alignment: mine ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
       child: GestureDetector(
         onTap: widget.onTap,
         child: Container(
           margin: const EdgeInsets.symmetric(vertical: 4), padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8), constraints: BoxConstraints(maxWidth: min(MediaQuery.sizeOf(context).width, 680) * .8),
-          decoration: BoxDecoration(color: mine ? null : C.coal, gradient: mine ? C.gild : null, border: mine ? null : Border.all(color: C.line), borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(mine ? 5 : 18), topEnd: Radius.circular(mine ? 18 : 5), bottomStart: const Radius.circular(18), bottomEnd: const Radius.circular(18))),
+          decoration: BoxDecoration(color: mine ? null : C.coal, gradient: mine ? C.fill : null, border: mine ? null : Border.all(color: C.line), borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(mine ? 5 : 18), topEnd: Radius.circular(mine ? 18 : 5), bottomStart: const Radius.circular(18), bottomEnd: const Radius.circular(18))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (widget.image != null) shown ? ClipRRect(borderRadius: BorderRadius.circular(10), child: SizedBox(width: 220, height: 280, child: Pic(widget.image, label: 'عکس فرستاده‌شده'))) : InkWell(onTap: () => setState(() => shown = true), child: Container(width: 210, height: 120, alignment: Alignment.center, decoration: BoxDecoration(color: C.stone, borderRadius: BorderRadius.circular(10)), child: const Text('عکس. برای دیدن بزن', style: TextStyle(color: C.gold, fontSize: 14)))),
-            if (widget.body.isNotEmpty) Text(widget.body, style: TextStyle(color: ink)), Text(widget.meta, style: TextStyle(fontSize: 11, color: mine ? C.inkDim : C.dim)),
+            if (widget.image != null) shown ? ClipRRect(borderRadius: BorderRadius.circular(10), child: SizedBox(width: 220, height: 280, child: Pic(widget.image, label: 'عکس فرستاده‌شده'))) : InkWell(onTap: () => setState(() => shown = true), child: Container(width: 210, height: 120, alignment: Alignment.center, decoration: BoxDecoration(color: C.stone, borderRadius: BorderRadius.circular(10)), child: const Text('عکس. برای دیدن بزن', style: TextStyle(color: C.accent, fontSize: 14)))),
+            if (widget.body.isNotEmpty) Text(widget.body, style: TextStyle(color: ink)), Text(widget.meta, style: TextStyle(fontSize: 11, color: mine ? C.onFillDim : C.dim)),
           ]),
         ),
       ),

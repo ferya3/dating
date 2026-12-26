@@ -43,7 +43,7 @@ Future<bool> swipe(BuildContext context, WidgetRef ref, Person p, String kind, {
 Future<void> _matched(BuildContext context, Json match) async {
   final p = Person(match['person']);
   final chat = await openSheet<bool>(context, title: 'هر دو پسندیدید', builder: (context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Center(child: Stack(clipBehavior: Clip.none, alignment: Alignment.bottomCenter, children: [Avatar(p.photos.firstOrNull, size: 150), Positioned(bottom: -16, child: Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: C.black, shape: BoxShape.circle, border: Border.all(color: C.gold.withValues(alpha: .5))), child: const Mark(size: 26)))])),
+        Center(child: Stack(clipBehavior: Clip.none, alignment: Alignment.bottomCenter, children: [Avatar(p.photos.firstOrNull, size: 150), Positioned(bottom: -16, child: Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: C.black, shape: BoxShape.circle, border: Border.all(color: C.accent.withValues(alpha: .5))), child: const Mark(size: 26)))])),
         const SizedBox(height: 30), Text('حالا می‌توانی با ${p.name} حرف بزنی.', textAlign: TextAlign.center, style: const TextStyle(color: C.dim)), const SizedBox(height: 18),
         Btn('شروع گفتگو', onTap: () => Navigator.pop(context, true)), Btn('بعداً', tone: Tone.plain, onTap: () => Navigator.pop(context)),
       ]));

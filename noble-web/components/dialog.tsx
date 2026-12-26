@@ -16,7 +16,7 @@ export function DialogHost() {
   return (
     <Sheet open={!!r} onClose={() => end(false)} title={r?.title ?? ""}>
       {r?.text && <p className="text-dim">{r.text}</p>}
-      <div className="flex gap-3"><Button className="grow" tone={r?.danger ? "danger" : "gold"} onClick={() => end(true)}>{r?.yes}</Button>{r?.no && <Button tone="plain" onClick={() => end(false)}>{r.no}</Button>}</div>
+      <div className="flex gap-3"><Button className="grow" tone={r?.danger ? "danger" : "accent"} onClick={() => end(true)}>{r?.yes}</Button>{r?.no && <Button tone="plain" onClick={() => end(false)}>{r.no}</Button>}</div>
     </Sheet>
   );
 }

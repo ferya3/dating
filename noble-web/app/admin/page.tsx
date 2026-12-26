@@ -17,14 +17,14 @@ export default function Admin() {
   const [tab, setTab] = useState("photos");
   if (stats.isPending) return <State busy />;
   if (stats.error instanceof ApiError && stats.error.code === "totp") return <Totp onDone={() => stats.refetch()} />;
-  if (stats.isError) return <State title="دسترسی نداری" note={errorText(stats.error)}><Link className="text-gold underline" href="/">صفحه‌ی اصلی</Link></State>;
+  if (stats.isError) return <State title="دسترسی نداری" note={errorText(stats.error)}><Link className="text-accent underline" href="/">صفحه‌ی اصلی</Link></State>;
   const s = stats.data;
   const tabs: [string, string, number?][] = [["photos", "عکس‌ها", s.queue.photos], ["verifications", "سلفی‌ها", s.queue.verifications], ["reports", "گزارش‌ها", s.queue.reports], ["members", "اعضا"], ["actions", "سوابق"]];
   return (
     <main className="mx-auto max-w-6xl px-5 py-7">
       <header className="mb-7 flex items-center gap-3"><Mark size={34} /><h1 className="grow text-4xl">پنل مدیریت</h1><Link href="/discover" className="text-dim hover:text-cream">برگشت به اپ</Link></header>
       <dl className="mb-7 flex flex-wrap gap-x-10 gap-y-4 border-y border-line py-5">{([["اعضا", fa(s.members)], ["تازه در این هفته", fa(s.new_week)], ["فعال در ۲۴ ساعت", fa(s.active_day)], ["آشنایی‌ها", fa(s.matches)], ["مشترک‌ها", fa(s.subscribers)], ["درآمد ۳۰ روز", money(s.revenue_month, s.currency)]] as const).map(([k, v]) => <div key={k}><dt className="text-sm text-dim">{k}</dt><dd className="text-2xl font-bold">{v}</dd></div>)}</dl>
-      <div role="tablist" className="no-bar mb-6 flex gap-1 overflow-x-auto">{tabs.map(([id, label, n]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cx("min-h-11 shrink-0 rounded-xl px-5", tab === id ? "gild font-bold" : "text-dim hover:text-cream")}>{label}{!!n && ` (${fa(n)})`}</button>)}</div>
+      <div role="tablist" className="no-bar mb-6 flex gap-1 overflow-x-auto">{tabs.map(([id, label, n]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cx("min-h-11 shrink-0 rounded-xl px-5", tab === id ? "red-fill font-bold" : "text-dim hover:text-cream")}>{label}{!!n && ` (${fa(n)})`}</button>)}</div>
       {tab === "photos" ? <Photos /> : tab === "verifications" ? <Verifications /> : tab === "reports" ? <Reports /> : tab === "members" ? <Members /> : <Actions />}
     </main>
   );
@@ -51,7 +51,7 @@ function Photos() {
 }
 function Verifications() {
   const { decide, view } = useQueue<{ id: string; name: string; pose: string; selfie: string | null; photos: string[] }>("verifications");
-  return view((rows) => <ul className="grid gap-8">{rows.map((v) => <li key={v.id} className="grid gap-3 border-b border-line pb-8"><h2 className="text-2xl">{v.name}</h2><p>حالت خواسته‌شده: <strong className="text-gold">{v.pose}</strong></p><div className="flex gap-3 overflow-x-auto">{v.selfie && <img src={v.selfie} alt="سلفی" className="h-72 rounded-xl outline-2 outline-gold" />}{v.photos.map((u) => <img key={u} src={media(u)} alt="عکس پروفایل" className="h-72 rounded-xl" />)}</div><div className="flex gap-3"><Button onClick={() => decide(v.id, { approve: true })}>همان شخص است</Button><Button tone="danger" onClick={() => decide(v.id, { approve: false })}>رد</Button></div></li>)}</ul>);
+  return view((rows) => <ul className="grid gap-8">{rows.map((v) => <li key={v.id} className="grid gap-3 border-b border-line pb-8"><h2 className="text-2xl">{v.name}</h2><p>حالت خواسته‌شده: <strong className="text-accent">{v.pose}</strong></p><div className="flex gap-3 overflow-x-auto">{v.selfie && <img src={v.selfie} alt="سلفی" className="h-72 rounded-xl outline-2 outline-accent" />}{v.photos.map((u) => <img key={u} src={media(u)} alt="عکس پروفایل" className="h-72 rounded-xl" />)}</div><div className="flex gap-3"><Button onClick={() => decide(v.id, { approve: true })}>همان شخص است</Button><Button tone="danger" onClick={() => decide(v.id, { approve: false })}>رد</Button></div></li>)}</ul>);
 }
 function Reports() {
   const { decide, view } = useQueue<Report>("reports");

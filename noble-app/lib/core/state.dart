@@ -59,9 +59,26 @@ final likesProvider = FutureProvider<Json>((ref) async => await _mine(ref).get('
 final newsProvider = FutureProvider((ref) async => List<Json>.from(await _mine(ref).get('/notifications')));
 final picksProvider = FutureProvider<Json>((ref) async => await _mine(ref).get('/compatibility'));
 
+/// The order of the first page: all (best fit), new, nearby or popular.
+class Sort extends Notifier<String> {
+  @override
+  String build() {
+    ref.watch(sessionProvider);
+    return 'all';
+  }
+
+  void pick(String v) => state = v;
+}
+
+final sortProvider = NotifierProvider<Sort, String>(Sort.new);
+
 class Deck extends AsyncNotifier<Json> {
   @override
-  Future<Json> build() async => await _mine(ref).get('/discover');
+  Future<Json> build() async {
+    final sort = ref.watch(sortProvider);
+    return {...await _mine(ref).get('/discover', {'sort': sort}), 'sort': sort};
+  }
+
   void drop(String id, {Object? likesLeft}) {
     final d = state.value;
     if (d == null) return;

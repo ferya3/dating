@@ -12,12 +12,12 @@ import '../widgets/ui.dart';
 import 'actions.dart';
 import 'chat.dart';
 import 'news.dart';
-import 'search.dart';
 import 'settings.dart';
+import 'tabs.dart';
 
 class DiscoverTab extends ConsumerStatefulWidget {
-  const DiscoverTab({super.key, required this.onMessages});
-  final VoidCallback onMessages;
+  const DiscoverTab({super.key, required this.onMenu, required this.onSearch});
+  final VoidCallback onMenu, onSearch;
   @override
   ConsumerState<DiscoverTab> createState() => _DiscoverTabState();
 }
@@ -25,23 +25,6 @@ class DiscoverTab extends ConsumerStatefulWidget {
 class _DiscoverTabState extends ConsumerState<DiscoverTab> {
   bool busy = false;
   void drop(Person p) => ref.read(deckProvider.notifier).drop(p.id);
-
-  Future<void> pass(Person p) async {
-    if (busy) return;
-    setState(() => busy = true);
-    HapticFeedback.selectionClick();
-    final done = await swipe(context, ref, p, 'pass');
-    if (!mounted) return;
-    setState(() => busy = false);
-    if (!done) return;
-    drop(p);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating, backgroundColor: C.stone, duration: const Duration(seconds: 5), persist: false,
-        content: Text('از ${p.name} رد شدی.', style: const TextStyle(fontFamily: 'Vazirmatn', color: C.cream)), action: SnackBarAction(label: 'برگرداندن', textColor: C.gold, onPressed: undo),
-      ));
-  }
 
   Future<void> like(Person p) async {
     if (busy) return;
@@ -62,56 +45,105 @@ class _DiscoverTabState extends ConsumerState<DiscoverTab> {
     }
   }
 
+  Future<void> more() async {
+    final news = (ref.read(newsProvider).value ?? const []).any((n) => n['read_at'] == null);
+    final choice = await openSheet<String>(context, title: 'بیشتر', builder: (s) => Column(spacing: 10, children: [
+          Btn(news ? 'اعلان‌ها (تازه دارد)' : 'اعلان‌ها', icon: Icons.notifications_none_rounded, tone: Tone.line, onTap: () => Navigator.pop(s, 'news')),
+          Btn('چه کسی را نشانم بده', icon: Icons.tune_rounded, tone: Tone.line, onTap: () => Navigator.pop(s, 'filters')),
+          Btn('برگرداندن آخرین نفری که رد کردم', icon: Icons.undo_rounded, tone: Tone.line, onTap: () => Navigator.pop(s, 'undo')),
+          Btn('تازه کردن پیشنهادها', icon: Icons.refresh_rounded, tone: Tone.line, onTap: () => Navigator.pop(s, 'refresh')),
+        ]));
+    if (!mounted) return;
+    switch (choice) {
+      case 'news': go(context, const NewsPage());
+      case 'filters': go(context, const FiltersPage());
+      case 'undo': await undo();
+      case 'refresh': ref.invalidate(deckProvider);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final approved = (ref.me['photos'] as List).any((p) => p['status'] == 'approved');
-    final talks = ref.watch(conversationsProvider).value ?? const <Json>[];
-    final news = (ref.watch(newsProvider).value ?? const []).any((n) => n['read_at'] == null);
+    final mine = ref.me['photos'] as List, approved = mine.any((p) => p['status'] == 'approved');
+    final talks = ref.watch(conversationsProvider).value ?? const <Json>[], deck = ref.watch(deckProvider);
+    final near = people(deck.value?['people'] ?? const []);
+    final news = (ref.watch(newsProvider).value ?? const []).any((n) => n['read_at'] == null), likes = ref.watch(likesProvider).value?['total'] as int? ?? 0;
+    final sort = ref.watch(sortProvider), bar = MediaQuery.paddingOf(context).bottom;
+    Widget dot(Widget child, bool on) => Stack(children: [child, if (on) const PositionedDirectional(top: 2, end: 2, child: IgnorePointer(child: CircleAvatar(radius: 6, backgroundColor: C.black, child: CircleAvatar(radius: 4.5, backgroundColor: C.accent))))]);
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Column(children: [
-          Container(
-            height: 58, padding: const EdgeInsets.symmetric(horizontal: 12), decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x803D4246)))),
-            child: Row(children: [
-              const SizedBox(width: 84), const Expanded(child: Center(child: Wordmark(size: 25))),
-              RoundBtn('جست‌وجو', Icons.search_rounded, size: 42, bare: true, tint: C.gold, onTap: () => go(context, const SearchPage())),
-              Stack(children: [RoundBtn(news ? 'اعلان‌ها، تازه دارد' : 'اعلان‌ها', Icons.notifications_none_rounded, size: 42, bare: true, tint: C.gold, onTap: () => go(context, const NewsPage())), if (news) const Positioned(top: 9, right: 10, child: IgnorePointer(child: CircleAvatar(radius: 4, backgroundColor: Color(0xFFFF5A5F))))]),
-            ]),
-          ),
-          Expanded(
-            child: LayoutBuilder(builder: (context, box) {
-              final rest = 60.0 + 14 + (talks.isEmpty ? 0 : 102) + (approved ? 0 : 62);
-              return RefreshIndicator(
-                color: C.gold, backgroundColor: C.stone,
-                onRefresh: () { ref..invalidate(conversationsProvider)..invalidate(newsProvider); return ref.refresh(deckProvider.future); },
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    if (talks.isNotEmpty) SizedBox(height: 102, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(10, 12, 10, 0), children: [for (final c in talks.take(12)) _Talk(c)])),
-                    const SizedBox(height: 60, child: _Wishes()),
-                    if (!approved) Container(height: 50, margin: const EdgeInsets.fromLTRB(20, 0, 20, 12), padding: const EdgeInsets.symmetric(horizontal: 14), alignment: Alignment.center, decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: C.gold.withValues(alpha: .4))), child: const FittedBox(child: Text('بعد از تأیید عکست، دیگران هم تو را می‌بینند.', style: TextStyle(fontSize: 13)))),
-                    SizedBox(height: max(420, box.maxHeight - rest), child: Loaded(ref.watch(deckProvider), retry: () => ref.invalidate(deckProvider), builder: (d) {
-                      final list = people(d['people']);
-                      if (d['reason'] == 'hidden') return Blank('پروفایلت پنهان است', note: 'تا وقتی پنهانی، نه دیده می‌شوی و نه کسی را می‌بینی.', action: 'تنظیمات حریم خصوصی', onAction: () => go(context, const SettingsPage()));
-                      if (list.isEmpty) return Blank('فعلاً کس دیگری نیست', note: 'استان یا فیلترهایت را کمی بازتر کن، یا فردا دوباره سر بزن.', action: 'تغییر فیلترها', onAction: () => go(context, const FiltersPage()));
-                      return Carousel(list, builder: (p, near) => PersonCard(p, near: near, onOpen: () => openPerson(context, ref, p, () => drop(p)), onMessage: () => openChat(context, ref, p), onPass: busy ? null : () => pass(p), onLike: busy ? null : () => like(p)));
-                    })),
-                    const SizedBox(height: 14),
-                  ]),
-                ),
-              );
-            }),
-          ),
-        ]),
+        child: LayoutBuilder(builder: (context, box) {
+          final rest = 80.0 + 104 + 72 + 62 + (approved ? 0 : 62);
+          return RefreshIndicator(
+            color: C.cream, backgroundColor: C.stone,
+            onRefresh: () { ref..invalidate(conversationsProvider)..invalidate(newsProvider)..invalidate(likesProvider); return ref.refresh(deckProvider.future); },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                SizedBox(height: 80, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: Row(children: [
+                  dot(RoundBtn(likes > 0 ? 'منو، ${fa(likes)} پسند تازه' : 'منو', Icons.menu_rounded, onTap: widget.onMenu), likes > 0), const SizedBox(width: 14),
+                  Expanded(child: Semantics(header: true, child: const Text('خانه', style: TextStyle(fontSize: 27, height: 1.4)))),
+                  dot(RoundBtn(news ? 'بیشتر، اعلان تازه داری' : 'بیشتر', Icons.more_vert_rounded, onTap: more), news),
+                ]))),
+                SizedBox(height: 104, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 13), children: [
+                  _Face(mine.firstOrNull?['url'], 'تو', hint: 'عکس‌ها و پروفایل خودت', plus: true, onTap: () => go(context, const EditPage())),
+                  for (final c in talks.take(8)) _Face.talk(c, onTap: () => go(context, ChatPage(id: c['id'], person: Person(c['person'])))),
+                  for (final p in near.take(max(0, 10 - talks.length))) _Face(p.photos.firstOrNull, p.name, ring: C.red, hint: 'دیدن پروفایل ${p.name}', onTap: () => openPerson(context, ref, p, () => drop(p))),
+                ])),
+                SizedBox(height: 72, child: Center(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: _SearchBar(onSearch: widget.onSearch)))),
+                SizedBox(height: 62, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(20, 8, 20, 10), children: [
+                  for (final (id, label) in const [('all', 'همه'), ('new', 'تازه‌ها'), ('nearby', 'نزدیک'), ('popular', 'محبوب')]) Padding(padding: const EdgeInsetsDirectional.only(end: 11), child: _Sort(label, on: id == sort, onTap: () => ref.read(sortProvider.notifier).pick(id))),
+                ])),
+                if (!approved) Container(height: 50, margin: const EdgeInsets.fromLTRB(20, 0, 20, 12), padding: const EdgeInsets.symmetric(horizontal: 14), alignment: Alignment.center, decoration: BoxDecoration(borderRadius: BorderRadius.circular(25), color: C.coal), child: const FittedBox(child: Text('بعد از تأیید عکست، دیگران هم تو را می‌بینند.', style: TextStyle(fontSize: 13)))),
+                // The card runs on behind the bar; what is written on it stays above.
+                SizedBox(height: max(400, box.maxHeight - rest), child: Loaded(deck, retry: () => ref.invalidate(deckProvider), builder: (d) {
+                  final list = people(d['people']);
+                  Widget blank(String title, String note, String action, Widget page) => Padding(padding: EdgeInsets.only(bottom: bar), child: Blank(title, note: note, action: action, onAction: () => go(context, page)));
+                  if (d['reason'] == 'hidden') return blank('پروفایلت پنهان است', 'تا وقتی پنهانی، نه دیده می‌شوی و نه کسی را می‌بینی.', 'تنظیمات حریم خصوصی', const SettingsPage());
+                  if (list.isEmpty) return blank('فعلاً کس دیگری نیست', 'استان یا فیلترهایت را کمی بازتر کن، یا فردا دوباره سر بزن.', 'تغییر فیلترها', const FiltersPage());
+                  return Carousel(list, key: ValueKey(d['sort']), builder: (p, near) => PersonCard(p, key: ValueKey(p.id), near: near, foot: bar, onOpen: () => openPerson(context, ref, p, () => drop(p)), onMessage: () => openChat(context, ref, p), onLike: busy ? null : () => like(p)));
+                })),
+              ]),
+            ),
+          );
+        }),
       ),
     );
   }
 }
 
-/// What the deck is narrowed to. The province changes right here; the rest is one tap away.
-class _Wishes extends ConsumerWidget {
-  const _Wishes();
+/// A round picture with a ring and a name: you, the people you talk to, then the people suggested.
+class _Face extends StatelessWidget {
+  const _Face(this.url, this.name, {required this.hint, required this.onTap, this.ring, this.plus = false, this.count = 0});
+  factory _Face.talk(Json c, {required VoidCallback onTap}) {
+    final p = Person(c['person']), n = c['unread'] as int;
+    return _Face(p.photos.firstOrNull, p.name, ring: n > 0 ? C.amber : C.red, count: n, hint: n > 0 ? 'گفتگو با ${p.name}، ${fa(n)} پیام نخوانده' : 'گفتگو با ${p.name}', onTap: onTap);
+  }
+  final String? url;
+  final String name, hint;
+  final VoidCallback onTap;
+  final Color? ring;
+  final bool plus;
+  final int count;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true, label: hint, excludeSemantics: true, onTap: onTap,
+        child: InkWell(borderRadius: BorderRadius.circular(20), onTap: onTap, child: SizedBox(width: 84, child: Column(children: [
+          SizedBox(width: 74, height: 74, child: Stack(children: [
+            Container(padding: const EdgeInsets.all(3), decoration: BoxDecoration(shape: BoxShape.circle, border: ring == null ? null : Border.all(color: ring!, width: 1.8)), child: ClipOval(child: SizedBox.expand(child: Pic(url)))),
+            if (plus) const PositionedDirectional(bottom: 2, end: 2, child: CircleAvatar(radius: 11, backgroundColor: C.black, child: CircleAvatar(radius: 9, backgroundColor: C.red, child: Icon(Icons.add_rounded, size: 14, color: C.cream)))),
+            if (count > 0) PositionedDirectional(top: 0, end: 0, child: CircleAvatar(radius: 10, backgroundColor: C.amber, child: Text(fa(count), style: const TextStyle(fontSize: 12, height: 1.3, color: C.black, fontWeight: FontWeight.w700)))),
+          ])),
+          const SizedBox(height: 4), Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.5)),
+        ]))),
+      );
+}
+
+/// Search, and what the deck is narrowed to. The province changes right here; the rest is one tap away.
+class _SearchBar extends ConsumerWidget {
+  const _SearchBar({required this.onSearch});
+  final VoidCallback onSearch;
   Future<void> province(BuildContext context, WidgetRef ref) async {
     final wish = Json.from(ref.read(meProvider).requireValue['preferences'])..remove('seeking');
     final options = ref.read(catalogProvider).requireValue.list('provinces');
@@ -127,62 +159,30 @@ class _Wishes extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final wish = ref.me['preferences'], at = wish['province'] as String?;
-    void more() => go(context, const FiltersPage());
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Row(spacing: 9, children: [
-        Expanded(child: Row(spacing: 9, children: [
-          Flexible(child: _Chip(at == null ? 'همه‌ی استان‌ها' : ref.catalog.label('provinces', at), Icons.location_on_outlined, on: at != null, opens: true, onTap: () => province(context, ref))),
-          _Chip('${fa(wish['age_min'])} تا ${fa(wish['age_max'])} سال', null, onTap: more),
-        ])),
-        RoundBtn('فیلترها', Icons.tune_rounded, size: 40, onTap: more),
-      ]),
+    final at = ref.me['preferences']['province'] as String?, name = at == null ? 'همه‌ی استان‌ها' : ref.catalog.label('provinces', at);
+    return Material(
+      color: C.stone, borderRadius: BorderRadius.circular(28), clipBehavior: Clip.antiAlias,
+      child: SizedBox(height: 54, child: Row(children: [
+        Expanded(child: Semantics(button: true, child: InkWell(onTap: onSearch, child: const Padding(padding: EdgeInsetsDirectional.only(start: 18), child: Row(spacing: 12, children: [Icon(Icons.search_rounded, size: 25), Text('جست‌وجو', style: TextStyle(fontSize: 14, color: Color(0xFFD0CECE)))]))))),
+        Semantics(button: true, label: 'استان: $name', excludeSemantics: true, onTap: () => province(context, ref), child: InkWell(onTap: () => province(context, ref), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Row(spacing: 4, children: [
+          const Icon(Icons.location_on_rounded, size: 17, color: C.accent), ConstrainedBox(constraints: const BoxConstraints(maxWidth: 130), child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13))), const Icon(Icons.expand_more_rounded, size: 18),
+        ])))),
+        RoundBtn('فیلترها', Icons.tune_rounded, bare: true, onTap: () => go(context, const FiltersPage())), const SizedBox(width: 6),
+      ])),
     );
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip(this.label, this.icon, {required this.onTap, this.on = false, this.opens = false});
+class _Sort extends StatelessWidget {
+  const _Sort(this.label, {required this.on, required this.onTap});
   final String label;
-  final IconData? icon;
+  final bool on;
   final VoidCallback onTap;
-  final bool on, opens;
   @override
   Widget build(BuildContext context) => Semantics(
-        container: true, button: true,
-        child: Material(
-          color: Colors.transparent,
-          child: Ink(
-            height: 40, decoration: BoxDecoration(borderRadius: BorderRadius.circular(30), color: on ? C.gold.withValues(alpha: .14) : C.coal, border: Border.all(color: on ? C.gold : C.line)),
-            child: InkWell(borderRadius: BorderRadius.circular(30), onTap: onTap, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 13), child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
-              if (icon != null) Icon(icon, size: 18, color: C.gold), Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, height: 1.4, color: on ? C.gold : C.cream))), if (opens) const Icon(Icons.expand_more_rounded, size: 18, color: C.dim),
-            ]))),
-          ),
-        ),
+        container: true, button: true, selected: on,
+        child: Material(color: on ? C.red : C.stone, borderRadius: BorderRadius.circular(24), clipBehavior: Clip.antiAlias, child: InkWell(onTap: onTap, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 21), child: Center(child: Text(label, style: const TextStyle(fontSize: 14, height: 1.4)))))),
       );
-}
-
-class _Talk extends StatelessWidget {
-  const _Talk(this.c);
-  final Json c;
-  @override
-  Widget build(BuildContext context) {
-    final p = Person(c['person']), n = c['unread'] as int;
-    return Semantics(
-      button: true, label: n > 0 ? 'گفتگو با ${p.name}، ${fa(n)} پیام نخوانده' : 'گفتگو با ${p.name}', excludeSemantics: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18), onTap: () => go(context, ChatPage(id: c['id'], person: p)),
-        child: SizedBox(width: 86, child: Column(children: [
-          Badge(
-            isLabelVisible: n > 0, offset: const Offset(-2, 0), backgroundColor: const Color(0xFFEBCB80), textColor: C.ink, largeSize: 20, label: Text(fa(n), style: const TextStyle(fontFamily: 'Vazirmatn', fontWeight: FontWeight.w700)),
-            child: Container(padding: const EdgeInsets.all(2.5), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: n > 0 ? C.gold : C.line, width: 1.6)), child: ClipOval(child: SizedBox.square(dimension: 58, child: Pic(p.photos.firstOrNull)))),
-          ),
-          const SizedBox(height: 3), Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, height: 1.4)),
-        ])),
-      ),
-    );
-  }
 }
 
 /// One card in the middle and its neighbours looking in from the sides. It goes round, so there is always someone on both.
@@ -221,7 +221,7 @@ class _CarouselState extends State<Carousel> {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-        final want = (min(box.maxWidth * .86, 400.0) / box.maxWidth);
+        final want = (min(box.maxWidth * .745, 380.0) / box.maxWidth);
         if (pages == null || (want - part).abs() > .001) {
           final old = pages, at = old != null && old.hasClients ? old.page!.round() : home(0);
           part = want;
@@ -236,55 +236,61 @@ class _CarouselState extends State<Carousel> {
             builder: (context, _) {
               final at = c.hasClients && c.position.haveDimensions ? c.page! : c.initialPage.toDouble();
               final near = (1 - (at - i).abs()).clamp(0.0, 1.0);
-              return Padding(padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2 + 22 * (1 - near)), child: ExcludeSemantics(excluding: near < .5, child: widget.builder(widget.list[i % widget.list.length], near)));
+              return Padding(padding: const EdgeInsets.symmetric(horizontal: 9), child: near >= .5
+                  ? widget.builder(widget.list[i % widget.list.length], near)
+                  // A neighbour is not used from the side: touching it brings it to the middle.
+                  : ExcludeSemantics(child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => c.animateToPage(i, duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic), child: AbsorbPointer(child: widget.builder(widget.list[i % widget.list.length], near)))));
             },
           ),
         ));
       });
 }
 
-/// The photo is the card. Everything else lies on it, dark enough below to be read on any picture.
-class PersonCard extends ConsumerWidget {
-  const PersonCard(this.p, {super.key, required this.near, required this.onOpen, required this.onMessage, required this.onPass, required this.onLike});
+/// The photo is the card. Its sides turn the pages when there is more than one; the rest opens the profile.
+class PersonCard extends ConsumerStatefulWidget {
+  const PersonCard(this.p, {super.key, required this.near, required this.foot, required this.onOpen, required this.onMessage, required this.onLike});
   final Person p;
-  final double near;
+
+  /// 1 in the middle, 0 at the sides; and how much of the bottom lies behind the bar.
+  final double near, foot;
   final VoidCallback onOpen, onMessage;
-  final VoidCallback? onPass, onLike;
+  final VoidCallback? onLike;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = ref.catalog, bio = (p.raw['bio'] ?? '') as String;
-    final interests = [...p.shared, ...p.interests.where((i) => !p.shared.contains(i))].take(3);
-    final about = [if ((p.raw['job'] ?? '') != '') p.raw['job'] as String, placeOf(c, p.raw['city'])].join(' · ');
-    const soft = TextStyle(fontSize: 14, height: 1.6, color: Color(0xFFE3E0DA));
-    Widget glass(Widget child, {bool gold = false}) => Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), decoration: BoxDecoration(borderRadius: BorderRadius.circular(30), color: const Color(0x99141618), border: Border.all(color: gold ? C.gold.withValues(alpha: .8) : const Color(0x33FFFFFF))), child: child);
-    return Container(
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), color: C.coal, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .5 * near), blurRadius: 30, offset: const Offset(0, 12))]),
-      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: Color.lerp(const Color(0x003D4246), C.gold, near)!.withValues(alpha: .75 * near), width: 1.2)),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(fit: StackFit.expand, children: [
-        Semantics(button: true, label: 'دیدن پروفایل ${p.name}', excludeSemantics: true, onTap: onOpen, child: GestureDetector(onTap: onOpen, child: Pic(p.photos.firstOrNull))),
-        const IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Color(0xFA101214), Color(0xE0101214), Color(0x00101214)], stops: [0, .32, .66])))),
-        PositionedDirectional(top: 14, start: 14, child: IgnorePointer(child: glass(Row(mainAxisSize: MainAxisSize.min, spacing: 7, children: [if (p.raw['recently_active'] == true) const CircleAvatar(radius: 4, backgroundColor: Color(0xFF7ED08A)), Text(c.label('intents', p.raw['intent']), style: const TextStyle(fontSize: 13, height: 1.5))])))),
-        if (p.score != null) PositionedDirectional(top: 12, end: 12, child: IgnorePointer(child: Score(p.score!, size: 58))),
+  ConsumerState<PersonCard> createState() => _PersonCardState();
+}
+
+class _PersonCardState extends ConsumerState<PersonCard> {
+  int at = 0;
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.p, n = p.photos.length, i = n == 0 ? 0 : at % n;
+    void tap(TapUpDetails d, double width) {
+      final x = d.localPosition.dx / width;
+      if (n < 2 || x > .34 && x < .66) return widget.onOpen();
+      setState(() => at = (i + (x < .5 ? 1 : n - 1)) % n); // onwards is to the left, as one reads
+    }
+
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+      child: LayoutBuilder(builder: (context, box) => Stack(fit: StackFit.expand, children: [
+        Semantics(button: true, label: 'دیدن پروفایل ${p.name}', excludeSemantics: true, onTap: widget.onOpen, child: GestureDetector(onTapUp: (d) => tap(d, box.maxWidth), child: Pic(p.photos.elementAtOrNull(i)))),
+        const IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Color(0xF2070707), Color(0xA6070707), Color(0x00070707)], stops: [0, .32, .6])))),
+        if (n > 1) Positioned(top: 13, left: 16, right: 16, child: IgnorePointer(child: Row(spacing: 6, children: [for (var k = 0; k < n; k++) Expanded(child: Container(height: 4, decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), color: k == i ? const Color(0xFFC4281F) : const Color(0x73FFFFFF))))]))),
         PositionedDirectional(
-          start: 18, end: 18, bottom: 18,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            IgnorePointer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              NameLine(p, size: 38),
-              Text(about, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFE8CB87), fontSize: 14, height: 1.6)),
-              if (bio.isNotEmpty) Text(bio, maxLines: 1, overflow: TextOverflow.ellipsis, style: soft),
-              const SizedBox(height: 10),
-              SizedBox(height: 33, child: Wrap(clipBehavior: Clip.hardEdge, spacing: 7, runSpacing: 9, children: [for (final i in interests) glass(Text(c.label('interests', i), style: const TextStyle(fontSize: 12.5, height: 1.5)), gold: p.shared.contains(i))])),
-            ])),
-            const SizedBox(height: 16),
-            Opacity(opacity: near, child: Row(spacing: 12, children: [
-              RoundBtn('رد شدن از ${p.name}', Icons.close_rounded, size: 54, onTap: onPass),
-              Expanded(child: Semantics(container: true, button: true, label: 'پیام، ${p.name}', excludeSemantics: true, onTap: onMessage, child: Btn('پیام', icon: Icons.chat_bubble_outline_rounded, onTap: onMessage))),
-              RoundBtn('پسندیدن ${p.name}', Icons.favorite_rounded, size: 54, tint: C.gold, onTap: onLike),
-            ])),
-          ]),
+          start: 18, end: 14, bottom: widget.foot + 16,
+          child: Opacity(opacity: .35 + .65 * widget.near, child: Row(crossAxisAlignment: CrossAxisAlignment.end, spacing: 10, children: [
+            Expanded(child: IgnorePointer(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [Flexible(child: Text.rich(TextSpan(text: '${p.name}، ${fa(p.age)}', children: const [TextSpan(text: ' ساله', style: TextStyle(fontSize: 14))]), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 25, height: 1.5))), if (p.verified) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: Icon(Icons.verified_rounded, size: 19, color: C.amber, semanticLabel: 'هویت تأییدشده'))]),
+              Text(placeOf(ref.catalog, p.raw['city']), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, height: 1.6, color: Color(0xFFDAD7D6))),
+              if (p.score != null) Text('${fa(p.score!)}٪ سازگار با تو', style: const TextStyle(fontSize: 13.5, height: 1.6, color: Color(0xFFDAD7D6))),
+            ]))),
+            Column(mainAxisSize: MainAxisSize.min, spacing: 14, children: [
+              RoundBtn('پسندیدن ${p.name}', Icons.favorite_rounded, size: 52, onTap: widget.onLike),
+              RoundBtn('پیام، ${p.name}', Icons.chat_rounded, size: 52, onTap: widget.onMessage),
+            ]),
+          ])),
         ),
-      ]),
+      ])),
     );
   }
 }

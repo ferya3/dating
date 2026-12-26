@@ -43,7 +43,7 @@ export function MatchSheet({ match, onClose }: { match: Match | null; onClose: (
   const router = useRouter();
   return (
     <Sheet open={!!match} onClose={onClose} title="هر دو پسندیدید">{match && <div className="grid justify-items-center gap-4 text-center">
-      <div className="relative"><Avatar person={match.person} size={150} /><span className="absolute -bottom-3 start-1/2 grid size-12 translate-x-1/2 place-items-center rounded-full border border-gold/50 bg-black"><Mark size={26} /></span></div>
+      <div className="relative"><Avatar person={match.person} size={150} /><span className="absolute -bottom-3 start-1/2 grid size-12 translate-x-1/2 place-items-center rounded-full border border-accent/50 bg-black"><Mark size={26} /></span></div>
       <p className="mt-3 text-dim">حالا می‌توانی با {match.person.name} حرف بزنی.</p>
       <Button className="w-full" onClick={() => { onClose(); router.push(`/messages/${match.conversation_id}`); }}>شروع گفتگو</Button><Button tone="plain" onClick={onClose}>بعداً</Button></div>}
     </Sheet>

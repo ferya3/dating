@@ -40,7 +40,7 @@ class _FiltersPageState extends ConsumerState<FiltersPage> {
     return Sheetless(back: true, title: 'چه کسی را نشانم بده', bottom: Btn('ذخیره‌ی فیلترها', busy: busy, onTap: save), children: [
       const Text('این‌ها قطعی‌اند: کسی که بیرون از آن‌ها باشد، با هر درصدی، نشان داده نمی‌شود.', style: dimText), const SizedBox(height: 18),
       Text('از ${fa(f['age_min'])} تا ${fa(f['age_max'])} سال', style: display(26)),
-      RangeSlider(min: 18, max: 99, divisions: 81, activeColor: C.gold, inactiveColor: C.stone, values: RangeValues((f['age_min'] as int).toDouble(), (f['age_max'] as int).toDouble()), semanticFormatterCallback: (v) => '${fa(v.round())} سال', onChanged: (v) => setState(() { f['age_min'] = v.start.round(); f['age_max'] = v.end.round(); })), const SizedBox(height: 14),
+      RangeSlider(min: 18, max: 99, divisions: 81, activeColor: C.accent, inactiveColor: C.stone, values: RangeValues((f['age_min'] as int).toDouble(), (f['age_max'] as int).toDouble()), semanticFormatterCallback: (v) => '${fa(v.round())} سال', onChanged: (v) => setState(() { f['age_min'] = v.start.round(); f['age_max'] = v.end.round(); })), const SizedBox(height: 14),
       Pick('استان', empty: 'همه‌ی استان‌ها', options: c.list('provinces'), value: f['province'], onChanged: (v) => setState(() => f['province'] = v)), const SizedBox(height: 18),
       Pick('فاصله', empty: 'همه‌جا', options: [for (final km in [50, 200, 500, 2000]) {'id': '$km', 'label': 'تا ${fa(km)} کیلومتر'}], value: const [50, 200, 500, 2000].contains(f['max_distance_km']) ? '${f['max_distance_km']}' : null, onChanged: (v) => setState(() => f['max_distance_km'] = v == null ? null : int.parse(v))), const SizedBox(height: 26),
       Text('فیلترهای پیشرفته', style: display(26)), if (limit != null) Text('در حساب رایگان ${fa(limit)} مورد', style: dimText),
@@ -80,8 +80,8 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
   @override
   Widget build(BuildContext context) {
     final status = ref.me['verification'];
-    return Sheetless(back: true, title: 'تأیید هویت با سلفی', children: status == 'verified' ? const [Text('هویتت تأیید شده و نشانش کنار نامت است.', style: TextStyle(color: C.gold))] : status == 'pending' ? const [Text('سلفی‌ات در حال بررسی است.')] : pose != null ? [
-            Cream(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: [Text(pose!['text'], style: display(29, color: C.cream)), Text('در همین حالت یک سلفی بگیر. ${fa(pose!['minutes'])} دقیقه وقت داری.', style: const TextStyle(color: C.cream)), Btn('گرفتن سلفی', tone: Tone.gold, busy: busy, onTap: selfie)])),
+    return Sheetless(back: true, title: 'تأیید هویت با سلفی', children: status == 'verified' ? const [Text('هویتت تأیید شده و نشانش کنار نامت است.', style: TextStyle(color: C.accent))] : status == 'pending' ? const [Text('سلفی‌ات در حال بررسی است.')] : pose != null ? [
+            Cream(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 14, children: [Text(pose!['text'], style: display(29, color: C.cream)), Text('در همین حالت یک سلفی بگیر. ${fa(pose!['minutes'])} دقیقه وقت داری.', style: const TextStyle(color: C.cream)), Btn('گرفتن سلفی', tone: Tone.accent, busy: busy, onTap: selfie)])),
           ] : [
             const Text('یک حالت تصادفی نشانت می‌دهیم و در همان حالت سلفی می‌گیری. یک انسان آن را با عکس‌های پروفایلت مقایسه می‌کند. سلفی رمزشده می‌ماند، به کسی نشان داده نمی‌شود و بعد از بررسی پاک می‌شود.', style: TextStyle(color: C.dim)), const SizedBox(height: 20),
             Btn('شروع', busy: busy, onTap: () => run(() async => pose = await ref.api.post('/verification/start'))),

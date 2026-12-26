@@ -2,34 +2,34 @@
 @import "@fontsource-variable/vazirmatn/wght.css";
 @import "@fontsource/marcellus/latin-400.css";
 
-/* Charcoal and gold. Gold is for what matters or can be done, and frames people's own words. */
+/* Black, grey and one red. Red fills what is chosen or can be done; amber only marks what is new or verified. */
 @theme {
-  --color-black: #16181a;
-  --color-coal: #2a2e31;
-  --color-stone: #34393d;
-  --color-line: #3d4246;
-  --color-gold: #ddb765;
-  --color-gold-deep: #b88a3b;
-  --color-cream: #f2efe9;
-  --color-cream-dark: #e6d9c1;
-  --color-ink: #1b1710;
-  --color-dim: #a3a5a6;
-  --color-alert: #f08a78;
+  --color-black: #070707;
+  --color-coal: #1e1e1f;
+  --color-stone: #363637;
+  --color-line: #2e2e30;
+  --color-accent: #f0584d;
+  --color-red: #a11c16;
+  --color-amber: #e8b93c;
+  --color-cream: #f7f5f4;
+  --color-ink: #ffffff;
+  --color-dim: #a6a4a4;
+  --color-alert: #ff9a8f;
   --font-sans: "Vazirmatn Variable", system-ui, sans-serif;
   --font-display: "Vazirmatn Variable", system-ui, sans-serif;
   --text-2xl: 1.2rem; --text-3xl: 1.4rem; --text-4xl: 1.65rem; --text-5xl: 2rem; --text-6xl: 2.5rem; --text-7xl: 3.1rem;
   --font-mark: "Marcellus", serif;
 }
 
-html { background: linear-gradient(#25292c, #1d2023 45%, #16181a) fixed var(--color-black); color: var(--color-cream); color-scheme: dark; }
+html { background: linear-gradient(#0b0b0b, #070707) fixed var(--color-black); color: var(--color-cream); color-scheme: dark; }
 body { min-height: 100dvh; font-size: 15px; line-height: 1.85; -webkit-font-smoothing: antialiased; }
 button, a, label { -webkit-tap-highlight-color: transparent; }
 button:not(:disabled), [role="button"] { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.55; text-wrap: balance; }
 
-@utility gild { background: linear-gradient(115deg, #c99b45, #f3d88f 50%, #cb9e48); color: var(--color-ink); }
-@utility quote { background: var(--color-coal); border: 1px solid rgb(221 183 101 / 0.7); }
+@utility red-fill { background: linear-gradient(115deg, #b3231b, #8e1712); color: var(--color-ink); }
+@utility quote { background: var(--color-coal); border: 1px solid rgb(240 88 77 / 0.55); }
 @utility no-bar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @utility rise { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }

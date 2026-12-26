@@ -22,7 +22,7 @@ class Avatar extends StatelessWidget {
   final String? url;
   final double size;
   @override
-  Widget build(BuildContext context) => Container(width: size, height: size, clipBehavior: Clip.antiAlias, decoration: const BoxDecoration(shape: BoxShape.circle), foregroundDecoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.gold.withValues(alpha: .4))), child: Pic(url));
+  Widget build(BuildContext context) => Container(width: size, height: size, clipBehavior: Clip.antiAlias, decoration: const BoxDecoration(shape: BoxShape.circle), foregroundDecoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.accent.withValues(alpha: .4))), child: Pic(url));
 }
 
 class NameLine extends StatelessWidget {
@@ -32,7 +32,7 @@ class NameLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         Flexible(child: Text('${p.name}، ${fa(p.age)}', overflow: TextOverflow.ellipsis, maxLines: 1, style: display(size))),
-        if (p.verified) Padding(padding: const EdgeInsetsDirectional.only(start: 6), child: Icon(Icons.verified_outlined, color: C.gold, size: size * .72, semanticLabel: 'هویت تأییدشده')),
+        if (p.verified) Padding(padding: const EdgeInsetsDirectional.only(start: 6), child: Icon(Icons.verified_rounded, color: C.amber, size: size * .72, semanticLabel: 'هویت تأییدشده')),
       ]);
 }
 
@@ -55,7 +55,7 @@ class Score extends StatelessWidget {
         child: Container(
           width: size, height: size, decoration: BoxDecoration(shape: BoxShape.circle, color: C.black.withValues(alpha: .7)),
           child: Stack(fit: StackFit.expand, children: [
-            CircularProgressIndicator(value: value / 100, strokeWidth: size * .045, color: C.gold, backgroundColor: C.line, strokeCap: StrokeCap.round),
+            CircularProgressIndicator(value: value / 100, strokeWidth: size * .045, color: C.accent, backgroundColor: C.line, strokeCap: StrokeCap.round),
             Center(child: Text('${fa(value)}٪', style: TextStyle(fontWeight: FontWeight.w700, fontSize: size * .26, height: 1.2, color: C.cream))),
           ]),
         ),
@@ -79,10 +79,10 @@ class Breakdown extends ConsumerWidget {
           child: Column(children: [
             Row(children: [
               Expanded(child: Text.rich(TextSpan(text: label, style: const TextStyle(fontSize: 14), children: [TextSpan(text: '  (${fa(weights[key])}٪ از امتیاز)', style: dimText)]))),
-              Text(data['parts'][key] == null ? 'اطلاعات کافی نیست' : '${fa(data['parts'][key])}٪', style: TextStyle(fontSize: 14, color: data['parts'][key] == null ? C.dim : C.gold)),
+              Text(data['parts'][key] == null ? 'اطلاعات کافی نیست' : '${fa(data['parts'][key])}٪', style: TextStyle(fontSize: 14, color: data['parts'][key] == null ? C.dim : C.accent)),
             ]),
             const SizedBox(height: 5),
-            ExcludeSemantics(child: LinearProgressIndicator(value: (data['parts'][key] ?? 0) / 100, minHeight: 4, color: C.gold, backgroundColor: C.stone, borderRadius: BorderRadius.circular(4))),
+            ExcludeSemantics(child: LinearProgressIndicator(value: (data['parts'][key] ?? 0) / 100, minHeight: 4, color: C.accent, backgroundColor: C.stone, borderRadius: BorderRadius.circular(4))),
           ]),
         ),
     ]);
@@ -104,10 +104,10 @@ class Details extends ConsumerWidget {
     final interests = [...p.shared, ...p.interests.where((i) => !p.shared.contains(i))];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 22, children: [
       if ((p.raw['bio'] ?? '') != '') Text(p.raw['bio'], style: display(25, weight: FontWeight.w500)),
-      if (facts.isNotEmpty) Column(children: [for (final (icon, text) in facts) Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(children: [Icon(icon, size: 20, color: C.gold), const SizedBox(width: 12), Expanded(child: Text(text))]))]),
-      for (final x in p.prompts) Cream(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(c.label('prompts', x['id']), style: const TextStyle(color: C.gold, fontSize: 13)), const SizedBox(height: 4), Text(x['answer'], style: display(27, color: C.cream))])),
+      if (facts.isNotEmpty) Column(children: [for (final (icon, text) in facts) Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(children: [Icon(icon, size: 20, color: C.accent), const SizedBox(width: 12), Expanded(child: Text(text))]))]),
+      for (final x in p.prompts) Cream(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(c.label('prompts', x['id']), style: const TextStyle(color: C.accent, fontSize: 13)), const SizedBox(height: 4), Text(x['answer'], style: display(27, color: C.cream))])),
       for (final (i, url) in p.photos.skip(1).indexed) ClipRRect(borderRadius: BorderRadius.circular(18), child: AspectRatio(aspectRatio: 4 / 5, child: Pic(url, label: 'عکس ${fa(i + 2)} از ${p.name}'))),
-      if (interests.isNotEmpty) Wrap(spacing: 8, runSpacing: 8, children: [for (final i in interests) Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5), decoration: BoxDecoration(borderRadius: BorderRadius.circular(30), border: Border.all(color: p.shared.contains(i) ? C.gold : C.line)), child: Text(c.label('interests', i), style: TextStyle(fontSize: 14, color: p.shared.contains(i) ? C.gold : C.cream)))]),
+      if (interests.isNotEmpty) Wrap(spacing: 8, runSpacing: 8, children: [for (final i in interests) Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5), decoration: BoxDecoration(borderRadius: BorderRadius.circular(30), border: Border.all(color: p.shared.contains(i) ? C.accent : C.line)), child: Text(c.label('interests', i), style: TextStyle(fontSize: 14, color: p.shared.contains(i) ? C.accent : C.cream)))]),
       if (p.score != null) ...[const Divider(), Row(children: [Score(p.score!), const SizedBox(width: 14), Expanded(child: Text('چقدر به هم می‌آیید', style: display(26)))]), Breakdown(p.compatibility!, onUpgrade: onUpgrade)],
     ]);
   }
@@ -122,7 +122,7 @@ class Hero45 extends ConsumerWidget {
         borderRadius: BorderRadius.circular(26),
         child: Stack(fit: StackFit.expand, children: [
           Pic(p.photos.firstOrNull, label: 'عکس ${p.name}'),
-          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [C.black, Color(0x220B0A08), Color(0x000B0A08)], stops: [0, .5, .7]))),
+          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [C.black, Color(0x22070707), Color(0x00070707)], stops: [0, .5, .7]))),
           if (menu != null) PositionedDirectional(top: 14, end: 14, child: RoundBtn('گزینه‌های ${p.name}', Icons.more_horiz_rounded, size: 44, onTap: menu)),
           if (p.blurred) PositionedDirectional(top: 18, start: 14, end: 70, child: Align(alignment: AlignmentDirectional.centerStart, child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), decoration: BoxDecoration(color: C.black.withValues(alpha: .75), borderRadius: BorderRadius.circular(30)), child: const Text('عکس‌ها بعد از آشنایی باز می‌شوند', style: TextStyle(fontSize: 13))))),
           PositionedDirectional(bottom: 20, start: 20, end: 20, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [NameLine(p, size: 34), Text(whereOf(ref.catalog, p), style: const TextStyle(fontSize: 14))])), if (p.score != null) Score(p.score!, size: 70)])),
@@ -145,10 +145,10 @@ class PeopleGrid extends ConsumerWidget {
                 onTap: () => onOpen(p),
                 child: ClipRRect(borderRadius: BorderRadius.circular(18), child: Stack(fit: StackFit.expand, children: [
                   Pic(p.photos.firstOrNull),
-                  const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [C.black, Color(0x000B0A08)], stops: [0, .65]))),
-                  if (p.score != null) PositionedDirectional(top: 10, end: 10, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2), decoration: BoxDecoration(color: C.black.withValues(alpha: .75), borderRadius: BorderRadius.circular(20)), child: Text('${fa(p.score!)}٪', style: const TextStyle(color: C.gold, fontWeight: FontWeight.w700, fontSize: 13)))),
+                  const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [C.black, Color(0x00070707)], stops: [0, .65]))),
+                  if (p.score != null) PositionedDirectional(top: 10, end: 10, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2), decoration: BoxDecoration(color: C.black.withValues(alpha: .75), borderRadius: BorderRadius.circular(20)), child: Text('${fa(p.score!)}٪', style: const TextStyle(color: C.accent, fontWeight: FontWeight.w700, fontSize: 13)))),
                   PositionedDirectional(bottom: 12, start: 14, end: 14, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    if ((p.note ?? '').isNotEmpty) Container(margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6), decoration: BoxDecoration(gradient: C.gild, borderRadius: BorderRadius.circular(12)), child: Text(p.note!, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.ink, fontSize: 13, height: 1.5))),
+                    if ((p.note ?? '').isNotEmpty) Container(margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6), decoration: BoxDecoration(gradient: C.fill, borderRadius: BorderRadius.circular(12)), child: Text(p.note!, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.onFill, fontSize: 13, height: 1.5))),
                     NameLine(p), Text(whereOf(ref.catalog, p), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
                   ])),
                 ])),

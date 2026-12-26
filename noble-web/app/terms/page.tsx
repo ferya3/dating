@@ -10,6 +10,6 @@ const PARTS: [string, string[]][] = [
 export default function Terms() {
   return (
     <main className="mx-auto grid max-w-2xl gap-9 px-6 py-10"><Link href="/" aria-label="صفحه‌ی اصلی"><Mark size={40} /></Link><h1 className="text-5xl">قوانین و حریم خصوصی</h1>
-      {PARTS.map(([title, items]) => <section key={title} className="grid gap-3"><h2 className="text-3xl text-gold">{title}</h2>{items.map((t) => <p key={t} className="leading-loose">{t}</p>)}</section>)}</main>
+      {PARTS.map(([title, items]) => <section key={title} className="grid gap-3"><h2 className="text-3xl text-accent">{title}</h2>{items.map((t) => <p key={t} className="leading-loose">{t}</p>)}</section>)}</main>
   );
 }

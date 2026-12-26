@@ -81,7 +81,7 @@ function Verify() {
   const run = async (f: () => Promise<void>) => { setBusy(true); try { await f(); } catch (e) { tell("نشد", errorText(e)); setPose(null); } finally { setBusy(false); } };
   return (
     <section id="verify" className="grid gap-4"><h2 className="text-3xl">تأیید هویت با سلفی</h2>
-      {status === "verified" ? <p className="text-gold">هویتت تأیید شده و نشانش کنار نامت است.</p> : status === "pending" ? <p>سلفی‌ات در حال بررسی است.</p> : pose ? <div className="grid gap-4 rounded-2xl quote p-6"><p className="font-display text-3xl font-semibold">{pose.text}</p><p>در همین حالت یک سلفی بگیر. {fa(pose.minutes)} دقیقه وقت داری.</p><Button  busy={busy} onClick={() => input.current?.click()}>گرفتن سلفی</Button></div>
+      {status === "verified" ? <p className="text-accent">هویتت تأیید شده و نشانش کنار نامت است.</p> : status === "pending" ? <p>سلفی‌ات در حال بررسی است.</p> : pose ? <div className="grid gap-4 rounded-2xl quote p-6"><p className="font-display text-3xl font-semibold">{pose.text}</p><p>در همین حالت یک سلفی بگیر. {fa(pose.minutes)} دقیقه وقت داری.</p><Button  busy={busy} onClick={() => input.current?.click()}>گرفتن سلفی</Button></div>
         : <><p className="text-dim">یک حالت تصادفی نشانت می‌دهیم و در همان حالت سلفی می‌گیری. یک انسان آن را با عکس‌های پروفایلت مقایسه می‌کند. سلفی رمزشده می‌ماند، به کسی نشان داده نمی‌شود و بعد از بررسی پاک می‌شود.</p><Button tone="line" busy={busy} onClick={() => run(async () => setPose(await api("POST", "/verification/start")))}>شروع</Button></>}
       <input ref={input} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) run(async () => { const b = new FormData(); b.append("selfie", f); await api("POST", "/verification/selfie", b); setPose(null); await me.refetch(); }); }} /></section>
   );
@@ -100,7 +100,7 @@ function Account() {
   const erase = async () => { if (!await ask("حساب برای همیشه حذف شود؟", "پروفایل، عکس‌ها، پیام‌ها و گفتگوهایت پاک می‌شوند و اشتراکت از بین می‌رود. برگشتی ندارد.", "حذف همیشگی", true)) return; try { await api("DELETE", "/me", { confirm: "delete" }); leave(); } catch (e) { tell("نشد", errorText(e)); } };
   return (
     <section className="grid gap-4"><h2 className="text-3xl">حساب و داده‌های من</h2><p className="text-sm text-dim">ورود با <bdi dir="ltr">{me.phone ?? me.email}</bdi></p>
-      <a href="/api/me/export" download className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gold/45 hover:bg-gold/10"><Download className="size-5" aria-hidden />دریافت همه‌ی داده‌هایم</a>
+      <a href="/api/me/export" download className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-accent/45 hover:bg-accent/10"><Download className="size-5" aria-hidden />دریافت همه‌ی داده‌هایم</a>
       <Button tone="line" icon={LogOut} onClick={() => api("POST", "/auth/logout").finally(leave)}>خروج</Button><Button tone="danger" icon={Trash2} onClick={erase}>حذف حساب</Button></section>
   );
 }

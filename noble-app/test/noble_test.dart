@@ -10,7 +10,9 @@ import 'package:noble/core/fa.dart';
 import 'package:noble/core/realtime.dart';
 import 'package:noble/core/state.dart';
 import 'package:noble/features/chat.dart';
+import 'package:noble/features/discover.dart';
 import 'package:noble/main.dart';
+import 'package:noble/widgets/person.dart';
 
 class FakeServer implements HttpClientAdapter {
   FakeServer(this.answer);
@@ -104,5 +106,24 @@ void main() {
       expect(find.text(text), findsOneWidget);
     }
     expect([for (final o in server.asked) if (o.method == 'POST' && o.path.endsWith('/messages')) o.path], ['/people/p1/messages', '/conversations/c1/messages']);
+  });
+
+  testWidgets('the sides of a card turn its photos, the middle opens the profile', (tester) async {
+    var opened = 0;
+    final person = Person({'id': 'p1', 'name': 'سارا', 'age': 28, 'city': 'babol', 'photos': ['/a', '/b', '/c'], 'interests': <String>[], 'prompts': <Json>[]});
+    final server = FakeServer((o) => (200, {'provinces': [{'id': 'mazandaran', 'label': 'مازندران'}], 'cities': [{'id': 'babol', 'label': 'بابل', 'province': 'mazandaran'}]}));
+    await tester.pumpWidget(ProviderScope(retry: (_, _) => null, overrides: [apiProvider.overrideWithValue(apiWith(server))], child: MaterialApp(home: Scaffold(body: Consumer(builder: (_, ref, _) => ref.watch(catalogProvider).hasValue ? PersonCard(person, near: 1, foot: 80, onOpen: () => opened++, onMessage: () {}, onLike: () {}) : const SizedBox())))));
+    await tester.pumpAndSettle();
+    expect(find.text('بابل، مازندران'), findsOneWidget);
+    String shown() => tester.widget<Pic>(find.byType(Pic)).url!;
+    final box = tester.getRect(find.byType(PersonCard));
+    Future<void> tap(double x) async { await tester.tapAt(Offset(box.left + box.width * x, box.top + 120)); await tester.pump(); }
+    await tap(.1);
+    expect((shown(), opened), ('/b', 0));
+    await tap(.9);
+    await tap(.9);
+    expect((shown(), opened), ('/c', 0));
+    await tap(.5);
+    expect(opened, 1);
   });
 }

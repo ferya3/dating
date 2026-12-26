@@ -19,7 +19,7 @@ export default function Likes() {
       {q.isPending ? <State busy /> : q.isError ? <State title="بارگذاری نشد" note={errorText(q.error)}><Button onClick={() => q.refetch()}>تلاش دوباره</Button></State>
         : !q.data.total ? <State title="هنوز پسندی نرسیده" note="جواب دادن به یکی دو پرسش در پروفایلت، شروع گفتگو را برای دیگران آسان‌تر می‌کند."><Button tone="line" onClick={() => router.push("/profile/edit")}>کامل کردن پروفایل</Button></State>
           : <div className="grid gap-5"><PeopleGrid people={q.data.people} onOpen={setOpen} />
-            {locked > 0 && <section className="flex flex-wrap items-center gap-5 rounded-2xl border border-gold/40 p-6"><Mark size={46} /><div className="min-w-52 grow"><h2 className="text-2xl">{fa(locked)} نفر دیگر تو را پسندیده‌اند</h2><p className="text-dim">هر روز یکی را رایگان نشانت می‌دهیم. با اشتراک ویژه همه را یکجا می‌بینی.</p></div><Button onClick={() => router.push("/premium")}>دیدن همه</Button></section>}</div>}
+            {locked > 0 && <section className="flex flex-wrap items-center gap-5 rounded-2xl border border-accent/40 p-6"><Mark size={46} /><div className="min-w-52 grow"><h2 className="text-2xl">{fa(locked)} نفر دیگر تو را پسندیده‌اند</h2><p className="text-dim">هر روز یکی را رایگان نشانت می‌دهیم. با اشتراک ویژه همه را یکجا می‌بینی.</p></div><Button onClick={() => router.push("/premium")}>دیدن همه</Button></section>}</div>}
       <PersonSheet person={open} onClose={() => setOpen(null)} onDone={() => q.refetch()} /></>
   );
 }

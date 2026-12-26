@@ -52,7 +52,7 @@ export function Chat({ id, person }: { id: string | null; person: Person }) {
       const message = { body: o.body, client_id: o.client_id, confirmed };
       if (!id) {
         const r = await api<{ conversation_id: string }>("POST", `/people/${person.id}/messages`, message);
-        client.setQueryData<{ people: Person[] }>(["discover"], (d) => d && { ...d, people: d.people.filter((p) => p.id !== person.id) });
+        client.setQueriesData<{ people: Person[] }>({ queryKey: ["discover"] }, (d) => d && { ...d, people: d.people.filter((p) => p.id !== person.id) });
         client.invalidateQueries({ queryKey: ["picks"] });
         await client.invalidateQueries({ queryKey: ["conversations"] });
         return router.replace(`/messages/${r.conversation_id}`);
@@ -72,7 +72,7 @@ export function Chat({ id, person }: { id: string | null; person: Person }) {
   return (
     <div className="mx-auto flex h-dvh max-w-2xl flex-col">
       <header className="flex items-center gap-3 border-b border-line py-3"><Round label="برگشت به پیام‌ها" icon={ArrowRight} size={42} className="border-transparent" onClick={() => router.push("/messages")} />
-        <Link href={`/people/${person.id}`} className="flex min-w-0 grow items-center gap-3"><Avatar person={person} size={46} /><span className="min-w-0"><Name person={person} className="text-2xl leading-tight" /><span className="block h-5 text-xs text-gold" aria-live="polite">{typing && "در حال نوشتن…"}</span></span></Link>
+        <Link href={`/people/${person.id}`} className="flex min-w-0 grow items-center gap-3"><Avatar person={person} size={46} /><span className="min-w-0"><Name person={person} className="text-2xl leading-tight" /><span className="block h-5 text-xs text-accent" aria-live="polite">{typing && "در حال نوشتن…"}</span></span></Link>
         <Round label={`گزینه‌های ${person.name}`} icon={MoreHorizontal} size={42} onClick={() => setMenu(true)} /></header>
       <div className="no-bar flex grow flex-col-reverse gap-2.5 overflow-y-auto py-4">
         {[...out].reverse().map((o) => <button key={o.client_id} type="button" disabled={!o.failed} onClick={() => deliver(o)} className="max-w-[82%] self-start text-start opacity-70"><Bubble mine body={o.body} meta={o.failed ? "فرستاده نشد. برای تلاش دوباره بزن." : "در حال فرستادن…"} /></button>)}
@@ -84,10 +84,10 @@ export function Chat({ id, person }: { id: string | null; person: Person }) {
         {q.hasNextPage && <Button tone="plain" busy={q.isFetchingNextPage} onClick={() => q.fetchNextPage()}>پیام‌های قبلی</Button>}
         {(!id || q.data) && !q.hasNextPage && <p className="mx-auto max-w-sm pt-4 pb-2 text-center text-sm text-dim">{fresh && <span className="mb-3 block">تا وقتی {person.name} جواب ندهد فقط همین یک پیام را می‌توانی بفرستی، پس شروع خوبی بنویس.</span>}پول، کد پیامک و عکس خصوصی نفرست. قرار اول را در جای عمومی بگذار.</p>}
       </div>
-      {locked ? <p role="status" className="mt-2 mb-[calc(1rem+env(safe-area-inset-bottom))] flex items-center gap-3 rounded-2xl border border-gold/40 bg-coal px-4 py-3.5 text-sm"><Hourglass className="size-5 shrink-0 text-gold" aria-hidden />{waiting ? `پیامت رسید. وقتی ${person.name} جواب بدهد، دوباره می‌توانی بنویسی.` : "در حال فرستادن…"}</p> : <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-end gap-2 pt-2 pb-[calc(0.9rem+env(safe-area-inset-bottom))]">
+      {locked ? <p role="status" className="mt-2 mb-[calc(1rem+env(safe-area-inset-bottom))] flex items-center gap-3 rounded-2xl border border-accent/40 bg-coal px-4 py-3.5 text-sm"><Hourglass className="size-5 shrink-0 text-accent" aria-hidden />{waiting ? `پیامت رسید. وقتی ${person.name} جواب بدهد، دوباره می‌توانی بنویسی.` : "در حال فرستادن…"}</p> : <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-end gap-2 pt-2 pb-[calc(0.9rem+env(safe-area-inset-bottom))]">
         <Round label="فرستادن عکس" icon={ImagePlus} disabled={sending || !id} onClick={() => file.current?.click()} /><input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) image(f); }} />
-        <textarea aria-label="پیام" placeholder="پیام…" rows={1} maxLength={2000} value={text} onChange={(e) => type(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia("(pointer: fine)").matches) { e.preventDefault(); send(); } }} className="field-sizing-content max-h-36 min-h-12 grow resize-none rounded-2xl border border-line bg-coal px-4 py-2.5 outline-none placeholder:text-dim focus:border-gold" />
-        <Round gold type="submit" label="فرستادن" icon={ArrowUp} disabled={!text.trim()} /></form>}
+        <textarea aria-label="پیام" placeholder="پیام…" rows={1} maxLength={2000} value={text} onChange={(e) => type(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia("(pointer: fine)").matches) { e.preventDefault(); send(); } }} className="field-sizing-content max-h-36 min-h-12 grow resize-none rounded-2xl border border-line bg-coal px-4 py-2.5 outline-none placeholder:text-dim focus:border-accent" />
+        <Round accent type="submit" label="فرستادن" icon={ArrowUp} disabled={!text.trim()} /></form>}
       <SafetySheet person={person} conversationId={id ?? undefined} open={menu} onClose={() => setMenu(false)} onGone={() => router.replace("/messages")} />
     </div>
   );
@@ -96,9 +96,9 @@ export function Chat({ id, person }: { id: string | null; person: Person }) {
 function Bubble({ mine, body, meta, image }: { mine?: boolean; body: string; meta: string; image?: string | null }) {
   const [shown, setShown] = useState(!!mine);
   return (
-    <div className={cx("overflow-hidden rounded-2xl px-4 py-2.5", mine ? "rounded-ss-md gild" : "rounded-se-md border border-line bg-coal")}>
+    <div className={cx("overflow-hidden rounded-2xl px-4 py-2.5", mine ? "rounded-ss-md red-fill" : "rounded-se-md border border-line bg-coal")}>
       {image && (shown ? <a href={media(image)} target="_blank" rel="noreferrer"><img src={media(image)} alt="عکس فرستاده‌شده" className="my-1 max-h-80 rounded-lg" /></a> /* eslint-disable-line @next/next/no-img-element */
-        : <button type="button" onClick={() => setShown(true)} className="my-1 grid h-32 w-52 place-items-center rounded-lg bg-stone text-sm text-gold">عکس. برای دیدن بزن</button>)}
-      {body && <p className="break-words whitespace-pre-wrap">{body}</p>}<p className={cx("text-[0.7rem]", mine ? "text-[#5b4418]" : "text-dim")}>{meta}</p></div>
+        : <button type="button" onClick={() => setShown(true)} className="my-1 grid h-32 w-52 place-items-center rounded-lg bg-stone text-sm text-accent">عکس. برای دیدن بزن</button>)}
+      {body && <p className="break-words whitespace-pre-wrap">{body}</p>}<p className={cx("text-[0.7rem]", mine ? "text-[#f0c9c6]" : "text-dim")}>{meta}</p></div>
   );
 }

@@ -85,7 +85,7 @@ export default function Chat() {
   if (!match) return <State icon="chatbubble-outline" title="این گفتگو بسته شده است" note="یکی از شما به آشنایی پایان داده یا حسابش را بسته است." action={{ title: 'گفتگوهای دیگر', onPress: () => router.replace('/chats') }} />;
 
   const bubble = (mine: boolean, body: string, meta: string) => (
-    <View style={{ alignSelf: mine ? 'flex-start' : 'flex-end', maxWidth: '82%', backgroundColor: mine ? c.red : c.card, borderWidth: mine ? 0 : 1, borderColor: c.line, borderRadius: 20, borderBottomStartRadius: mine ? 5 : 20, borderBottomEndRadius: mine ? 20 : 5, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 6 }}>
+    <View style={{ alignSelf: mine ? 'flex-start' : 'flex-end', maxWidth: '82%', backgroundColor: mine ? c.red : c.card, borderWidth: mine ? 0 : 1, borderColor: c.line, borderRadius: 20, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 6 }}>
       <Txt selectable color={mine ? 'onRed' : 'ink'}>{body}</Txt><Txt kind="small" color={mine ? 'onRed' : 'dim'} style={{ fontSize: 12, lineHeight: 18 }}>{meta}</Txt>
     </View>);
 
@@ -120,7 +120,7 @@ export default function Chat() {
                 </View>);
             }} />)}
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 10, paddingBottom: 10 + insets.bottom, borderTopWidth: 1, borderTopColor: c.line }}>
-          <TextInput accessibilityLabel="پیام" placeholder="پیام…" placeholderTextColor={c.dim} value={text} multiline maxLength={2000} onChangeText={(v) => { setText(v); if (v) sendTyping(id); }}
+          <TextInput accessibilityLabel="پیام" placeholder="پیام…" placeholderTextColor={c.dim} value={text} multiline rows={Platform.OS === 'web' ? 1 : undefined} maxLength={2000} onChangeText={(v) => { setText(v); if (v) sendTyping(id); }}
             style={[{ flex: 1, minHeight: 48, maxHeight: 130, borderRadius: 24, borderWidth: 1, borderColor: c.line, backgroundColor: c.card, color: c.ink, paddingHorizontal: 18, paddingVertical: 11, fontFamily: font.regular, fontSize: 16, textAlign: 'right', writingDirection: 'rtl' }, { outlineStyle: 'none' } as object]} />
           <IconButton tone="red" name="arrow-up" label="فرستادن" disabled={!text.trim()} onPress={send} />
         </View>

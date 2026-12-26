@@ -16,7 +16,7 @@ const phoneField = z.string().max(40).transform((v, ctx) => {
   if (!p) { ctx.addIssue({ code: 'custom', message: 'شماره‌ی موبایل درست نیست.' }); return z.NEVER; }
   return p;
 });
-const tooMany = () => new ApiError(429, 'too_many', 'تعداد درخواست‌ها زیاد بود. کمی بعد دوباره امتحان کنید.');
+const tooMany = () => new ApiError(429, 'too_many', 'تعداد درخواست‌ها زیاد بود. کمی بعد دوباره امتحان کن.');
 const banned = () => new ApiError(403, 'banned', 'این حساب به‌دلیل نقض قوانین بسته شده است.');
 
 async function issue(userId: string, device: string, db: Db) {
@@ -40,7 +40,7 @@ export async function authRoutes(app: FastifyInstance) {
         `select count(*) filter (where phone_hash = $1) phone, count(*) filter (where ip_hash = $2) ip, count(*) total,
            60 - extract(epoch from now() - max(at) filter (where phone_hash = $1)) wait
          from otp_sends where at > now() - interval '1 hour'`, [ph, ip], c);
-      if (n.wait > 0) throw new ApiError(429, 'cooldown', 'کد قبلی تازه فرستاده شده. کمی صبر کنید.');
+      if (n.wait > 0) throw new ApiError(429, 'cooldown', 'کد قبلی تازه فرستاده شده. کمی صبر کن.');
       if (n.phone >= PER_PHONE_HOUR || n.ip >= PER_IP_HOUR || n.total >= config.limits.smsPerHour) throw tooMany();
       await run('insert into otp_sends (phone_hash, ip_hash) values ($1,$2)', [ph, ip], c);
       await run(
@@ -52,7 +52,7 @@ export async function authRoutes(app: FastifyInstance) {
       await sendCode(phone, code);
     } catch (e) {
       req.log.error(e, 'sms failed');
-      throw new ApiError(502, 'sms_failed', 'پیامک فرستاده نشد. چند لحظه بعد دوباره امتحان کنید.');
+      throw new ApiError(502, 'sms_failed', 'پیامک فرستاده نشد. چند لحظه بعد دوباره امتحان کن.');
     }
     // Same answer for new, existing and banned numbers: this endpoint must not reveal who is a member.
     return { retryAfter: COOLDOWN_S };
@@ -109,7 +109,7 @@ export async function authRoutes(app: FastifyInstance) {
         [s.id, tokenHash(accessToken), tokenHash(next), h], c);
       return { accessToken, refreshToken: next };
     });
-    if (!result) throw new ApiError(401, 'unauthorized', 'لطفاً دوباره وارد شوید.');
+    if (!result) throw new ApiError(401, 'unauthorized', 'لطفاً دوباره وارد شو.');
     return result;
   });
 

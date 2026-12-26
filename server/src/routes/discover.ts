@@ -23,7 +23,7 @@ export async function discoverRoutes(app: FastifyInstance) {
 
   app.get('/discover', perUser(60, '1 minute'), async (req) => {
     const p = await one('select * from profiles where user_id = $1', [req.me.id]);
-    if (!p) throw new ApiError(409, 'no_profile', 'اول پروفایلتان را کامل کنید.');
+    if (!p) throw new ApiError(409, 'no_profile', 'اول پروفایلت را کامل کن.');
     const left = Math.max(0, config.limits.likesPerDay - await likesToday(req.me.id));
     if (p.hidden) return { people: [], likesLeft: left, reason: 'hidden' };
     const cities = p.pref_scope === 'city' ? [p.city] : p.pref_scope === 'near' ? citiesWithin(p.city, NEAR_KM) : null;
@@ -59,7 +59,7 @@ export async function discoverRoutes(app: FastifyInstance) {
       userId: uuid, kind: z.enum(['like', 'pass']), note: textField(200).optional(),
       target: z.string().max(40).regex(/^(photo|bio|prompt:[a-z]+)$/).optional(),
     }), req.body);
-    if (b.note && scan(b.note).length) throw badInput('در یادداشت اول شماره، لینک، حرف پول یا توهین ننویسید.');
+    if (b.note && scan(b.note).length) throw badInput('در یادداشت اول شماره، لینک، حرف پول یا توهین ننویس.');
     const [x, y] = [req.me.id, b.userId].sort() as [string, string];
     return tx(async (c) => {
       await lock(`swipes:${req.me.id}`, c);
@@ -69,7 +69,7 @@ export async function discoverRoutes(app: FastifyInstance) {
       const prev = await one('select kind from swipes where from_id = $1 and to_id = $2', [req.me.id, b.userId], c);
       if (prev?.kind === 'like') return { match: null, likesLeft: Math.max(0, config.limits.likesPerDay - await likesToday(req.me.id, c)) };
       if (b.kind === 'like' && await likesToday(req.me.id, c) >= config.limits.likesPerDay) {
-        throw new ApiError(429, 'like_limit', 'پسندهای امروزتان تمام شد. فردا دوباره سر بزنید.');
+        throw new ApiError(429, 'like_limit', 'پسندهای امروزت تمام شد. فردا دوباره سر بزن.');
       }
       await run(
         `insert into swipes (from_id, to_id, kind, note_enc, target) values ($1,$2,$3,$4,$5)

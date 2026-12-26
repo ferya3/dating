@@ -29,7 +29,7 @@ export const textField = (max: number, min = 0) =>
 
 export const ipHash = (req: FastifyRequest) => blind('ip', req.ip);
 
-const unauthorized = () => new ApiError(401, 'unauthorized', 'لطفاً دوباره وارد شوید.');
+const unauthorized = () => new ApiError(401, 'unauthorized', 'لطفاً دوباره وارد شو.');
 
 export async function authenticate(token: string): Promise<Me | null> {
   if (!token || token.length > 100) return null;

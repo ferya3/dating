@@ -19,7 +19,7 @@ const editable = {
   height: z.number().int().min(120).max(230).nullable(),
   education: z.enum(ids(catalog.education)).nullable(), smoking: z.enum(ids(catalog.smoking)).nullable(),
   marital: z.enum(ids(catalog.marital)).nullable(), children: z.enum(ids(catalog.children)).nullable(),
-  interests: z.array(z.enum(ids(catalog.interests))).max(10, 'حداکثر ۱۰ علاقه‌مندی انتخاب کنید.'),
+  interests: z.array(z.enum(ids(catalog.interests))).max(10, 'حداکثر ۱۰ علاقه‌مندی انتخاب کن.'),
   prompts: z.array(z.object({ id: z.enum(ids(catalog.prompts)), answer: textField(200, 1) })).max(3),
   hidden: z.boolean(), incognito: z.boolean(), private_photos: z.boolean(), show_active: z.boolean(), read_receipts: z.boolean(),
   pref_age_min: z.number().int().min(18).max(99), pref_age_max: z.number().int().min(18).max(99),
@@ -40,10 +40,10 @@ function checkPublicText(p: { name?: string; bio?: string; job?: string; prompts
     const f = t ? scan(t) : [];
     if (f.includes('abuse')) throw badInput('این متن شامل واژه‌ی توهین‌آمیز است.');
     if (f.includes('contact') || f.includes('link')) {
-      throw badInput('برای امنیت خودتان، شماره، آی‌دی و لینک را در پروفایل ننویسید.');
+      throw badInput('برای امنیت خودت، شماره، آی‌دی و لینک را در پروفایل ننویس.');
     }
   }
-  if (p.prompts && new Set(p.prompts.map((x) => x.id)).size !== p.prompts.length) throw badInput('هر پرسش را یک بار جواب دهید.');
+  if (p.prompts && new Set(p.prompts.map((x) => x.id)).size !== p.prompts.length) throw badInput('هر پرسش را یک بار جواب بده.');
 }
 
 const image = (body: unknown): Buffer => {
@@ -119,7 +119,7 @@ export async function meRoutes(app: FastifyInstance) {
     const id = randomUUID();
     const body = image(req.body);
     if ((await one('select count(*) n from photos where user_id = $1', [req.me.id])).n >= config.limits.photos) {
-      throw badInput('حداکثر ۶ عکس می‌توانید داشته باشید.');
+      throw badInput('حداکثر ۶ عکس می‌توانی داشته باشی.');
     }
     await savePhoto(id, body);
     const status = config.photoReview === 'auto' ? 'approved' : 'pending';
@@ -127,7 +127,7 @@ export async function meRoutes(app: FastifyInstance) {
       await tx(async (c) => {
         await lock(`photos:${req.me.id}`, c);
         const n = (await one('select count(*) n, coalesce(max(position), -1) + 1 next from photos where user_id = $1', [req.me.id], c));
-        if (n.n >= config.limits.photos) throw badInput('حداکثر ۶ عکس می‌توانید داشته باشید.');
+        if (n.n >= config.limits.photos) throw badInput('حداکثر ۶ عکس می‌توانی داشته باشی.');
         await run('insert into photos (id, user_id, position, status) values ($1,$2,$3,$4)', [id, req.me.id, n.next, status], c);
         // Without a human check, a new photo could be anyone; the badge must be earned again.
         if (status === 'approved') await run('update profiles set verified_at = null where user_id = $1', [req.me.id], c);
@@ -155,13 +155,13 @@ export async function meRoutes(app: FastifyInstance) {
     const v = await one(
       `insert into verifications (user_id, pose) select user_id, $2 from profiles where user_id = $1 and verified_at is null
        on conflict (user_id) do update set pose = excluded.pose, created_at = now() where not verifications.submitted returning id`, [req.me.id, pose.id]);
-    if (!v) throw new ApiError(409, 'exists', 'درخواست شما قبلاً ثبت شده است.');
+    if (!v) throw new ApiError(409, 'exists', 'درخواستت قبلاً ثبت شده است.');
     return { pose: pose.label };
   });
 
   app.post('/me/verification/photo', upload, async (req) => {
     const v = await one(`select id from verifications where user_id = $1 and not submitted and created_at > now() - interval '10 minutes'`, [req.me.id]);
-    if (!v) throw new ApiError(409, 'expired', 'مهلت این حالت تمام شد. دوباره شروع کنید.');
+    if (!v) throw new ApiError(409, 'expired', 'مهلت این حالت تمام شد. دوباره شروع کن.');
     await saveSelfie(v.id, image(req.body));
     await run('update verifications set submitted = true, created_at = now() where id = $1', [v.id]);
     return {};
@@ -172,7 +172,7 @@ export async function meRoutes(app: FastifyInstance) {
   app.post('/me/phone-blocks', perUser(100, '1 day'), async (req) => {
     const { phone } = parse(z.object({ phone: phoneField }), req.body);
     const h = blind('phone', phone);
-    if (h.equals(req.me.phoneHash)) throw badInput('این شماره‌ی خود شماست.');
+    if (h.equals(req.me.phoneHash)) throw badInput('این شماره‌ی خودت است.');
     await run('insert into phone_blocks (user_id, phone_hash, hint) values ($1,$2,$3) on conflict do nothing', [req.me.id, h, phone.slice(-2)]);
     // Says nothing about whether the number belongs to a member.
     return {};

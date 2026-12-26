@@ -5,10 +5,10 @@
   "type": "module",
   "engines": { "node": ">=22.18" },
   "scripts": {
-    "dev": "node --env-file-if-exists=.env --watch-path=src src/main.ts",
+    "dev": "node --watch src/main.ts",
     "start": "node src/main.ts",
-    "seed": "node --env-file-if-exists=.env src/cli/seed.ts",
-    "make-moderator": "node --env-file-if-exists=.env src/cli/make-moderator.ts",
+    "seed": "node src/cli/seed.ts",
+    "make-moderator": "node src/cli/make-moderator.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test --test-concurrency=1 'test/*.test.ts'"
   },

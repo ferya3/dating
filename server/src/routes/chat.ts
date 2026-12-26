@@ -63,8 +63,8 @@ export async function chatRoutes(app: FastifyInstance) {
     const b = parse(z.object({ clientId: uuid, body: textField(2000, 1), confirmed: z.boolean().default(false) }), req.body);
     const flags = scan(b.body);
     if (!b.confirmed) {
-      if (flags.includes('abuse')) throw new ApiError(409, 'confirm_abuse', 'این پیام ممکن است آزاردهنده باشد. مطمئنید که می‌خواهید بفرستید؟');
-      if (flags.includes('money')) throw new ApiError(409, 'confirm_money', 'این پیام درباره‌ی پول یا اطلاعات بانکی است. به کسی که حضوری نمی‌شناسید پول یا شماره‌ی کارت نفرستید. باز هم فرستاده شود؟');
+      if (flags.includes('abuse')) throw new ApiError(409, 'confirm_abuse', 'این پیام ممکن است آزاردهنده باشد. مطمئنی که می‌خواهی بفرستی؟');
+      if (flags.includes('money')) throw new ApiError(409, 'confirm_money', 'این پیام درباره‌ی پول یا اطلاعات بانکی است. به کسی که حضوری نمی‌شناسی پول یا شماره‌ی کارت نفرست. باز هم فرستاده شود؟');
     }
     const row = await tx(async (c) => {
       // Re-checked under a row lock: a message must not slip in after the other side has blocked or left.
@@ -111,7 +111,7 @@ export async function chatRoutes(app: FastifyInstance) {
 
   app.post('/reports', perUser(20, '1 day'), async (req) => {
     const b = parse(z.object({ userId: uuid, category: z.enum(ids(catalog.reportCategories)), details: textField(1000).default('') }), req.body);
-    if (b.userId === req.me.id) throw badInput('نمی‌توانید خودتان را گزارش کنید.');
+    if (b.userId === req.me.id) throw badInput('نمی‌توانی خودت را گزارش کنی.');
     await tx(async (c) => {
       const target = await one('select phone_hash from users where id = $1', [b.userId], c);
       if (!target) return;

@@ -43,11 +43,11 @@ export async function buildApp(opts: { logger?: boolean } = {}) {
 
   app.setErrorHandler((err: any, req, reply) => {
     if (err instanceof ApiError) return reply.code(err.status).send({ code: err.code, message: err.message });
-    if (err.statusCode === 429) return reply.code(429).send({ code: 'too_many', message: 'کمی آهسته‌تر! چند لحظه بعد دوباره امتحان کنید.' });
+    if (err.statusCode === 429) return reply.code(429).send({ code: 'too_many', message: 'کمی آهسته‌تر! چند لحظه بعد دوباره امتحان کن.' });
     if (err.statusCode === 413) return reply.code(413).send({ code: 'too_large', message: 'حجم فایل زیاد است.' });
     if (err.statusCode >= 400 && err.statusCode < 500) return reply.code(err.statusCode).send({ code: 'invalid', message: 'درخواست درست نیست.' });
     req.log.error(err);
-    return reply.code(500).send({ code: 'server', message: 'مشکلی از سمت ما پیش آمد. دوباره امتحان کنید.' });
+    return reply.code(500).send({ code: 'server', message: 'مشکلی از سمت ما پیش آمد. دوباره امتحان کن.' });
   });
   app.setNotFoundHandler(() => { throw notFound(); });
 

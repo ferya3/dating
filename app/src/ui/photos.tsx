@@ -28,10 +28,10 @@ export function PhotoGrid() {
   const remove = async (id: string) => { if (await ask({ title: 'این عکس حذف شود؟', yes: 'حذف عکس', danger: true })) await act(() => api('DELETE', `/me/photos/${id}`)); };
   const first = (id: string) => act(() => api('PUT', '/me/photos/order', { ids: [id, ...photos.filter((p) => p.id !== id).map((p) => p.id)] }));
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 10 }}>
       {photos.map((p, i) => (
         <View key={p.id} style={{ width: '31%' }}>
-          <Photo path={p.url} radius={16} label={`عکس ${i + 1} شما`} />
+          <Photo path={p.url} radius={16} label={`عکس ${i + 1} تو`} />
           <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
             <IconButton size={44} name={i === 0 ? 'star' : 'star-outline'} label={i === 0 ? 'عکس اصلی' : 'عکس اصلی شود'} disabled={busy || i === 0} onPress={() => first(p.id)} />
             <IconButton size={44} name="trash-outline" label="حذف عکس" disabled={busy} onPress={() => remove(p.id)} />

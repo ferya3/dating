@@ -1,4 +1,7 @@
-import { randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
+
+// Variables that are already set win over the file.
+if (process.env.NODE_ENV !== 'test' && existsSync('.env')) process.loadEnvFile('.env');
 
 const env = process.env;
 export const isProd = env.NODE_ENV === 'production';
@@ -59,5 +62,3 @@ if (isProd && config.sms === 'console') {
 if (config.sms === 'kavenegar' && !(config.kavenegarKey && config.kavenegarTemplate)) {
   throw new Error('KAVENEGAR_API_KEY and KAVENEGAR_TEMPLATE are required');
 }
-
-export const newSecret = () => randomBytes(32).toString('base64');

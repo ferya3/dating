@@ -14,7 +14,7 @@ export default function MeTab() {
   return (
     <Page title="من" back={false}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <View style={{ width: 92 }}><Photo path={me.photos[0]?.url} ratio={1} radius={46} label="عکس اصلی شما" /></View>
+        <View style={{ width: 92 }}><Photo path={me.photos[0]?.url} ratio={1} radius={46} label="عکس اصلی تو" /></View>
         <View style={{ flex: 1 }}><Txt kind="title">{p.name}، {fa(p.age)}</Txt><Txt color="dim">{label('cities', p.city)} · {label('intents', p.intent)}</Txt></View>
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}><Button style={{ flex: 1 }} icon="create-outline" title="ویرایش" onPress={go('/edit')} /><Button style={{ flex: 1 }} tone="soft" icon="eye-outline" title="پیش‌نمایش" onPress={go('/preview')} /></View>

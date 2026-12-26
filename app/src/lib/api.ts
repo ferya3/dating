@@ -40,7 +40,7 @@ async function send(method: string, path: string, body: unknown, raw: boolean): 
       body: body === undefined ? undefined : raw ? (body as BodyInit) : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, 'offline', 'اتصال برقرار نشد. اینترنت را بررسی کنید و دوباره امتحان کنید.');
+    throw new ApiError(0, 'offline', 'اتصال برقرار نشد. اینترنت را بررسی کن و دوباره امتحان کن.');
   } finally { clearTimeout(timer); }
 }
 
@@ -65,7 +65,7 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
     if (ok) r = await send(method, path, body, !!opts.raw);
   }
   const data = await r.json().catch(() => null);
-  if (!r.ok) throw new ApiError(r.status, data?.code ?? 'server', data?.message ?? 'مشکلی پیش آمد. دوباره امتحان کنید.');
+  if (!r.ok) throw new ApiError(r.status, data?.code ?? 'server', data?.message ?? 'مشکلی پیش آمد. دوباره امتحان کن.');
   return data as T;
 }
 
@@ -73,4 +73,4 @@ export async function uploadImage<T>(path: string, uri: string): Promise<T> {
   const body = Platform.OS === 'web' ? await (await fetch(uri)).blob() : await new File(uri).bytes();
   return api<T>('POST', path, body, { raw: true });
 }
-export const errorText = (e: unknown) => (e instanceof ApiError ? e.message : 'مشکلی پیش آمد. دوباره امتحان کنید.');
+export const errorText = (e: unknown) => (e instanceof ApiError ? e.message : 'مشکلی پیش آمد. دوباره امتحان کن.');

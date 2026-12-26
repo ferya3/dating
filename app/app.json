@@ -36,10 +36,10 @@
       "expo-font",
       "expo-image",
       ["expo-localization", { "supportsRTL": true, "forcesRTL": true }],
-      ["expo-secure-store", { "faceIDPermission": "برای باز کردن قفل انار از چهره‌تان استفاده می‌شود." }],
-      ["expo-local-authentication", { "faceIDPermission": "برای باز کردن قفل انار از چهره‌تان استفاده می‌شود." }],
+      ["expo-secure-store", { "faceIDPermission": "برای باز کردن قفل انار از چهره‌ات استفاده می‌شود." }],
+      ["expo-local-authentication", { "faceIDPermission": "برای باز کردن قفل انار از چهره‌ات استفاده می‌شود." }],
       ["expo-image-picker", {
-        "photosPermission": "برای گذاشتن عکس در پروفایلتان.",
+        "photosPermission": "برای گذاشتن عکس در پروفایلت.",
         "cameraPermission": "برای گرفتن سلفی تأیید هویت.",
         "microphonePermission": false
       }],

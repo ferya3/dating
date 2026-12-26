@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentProps, type PropsWithChildren, type ReactNode } from 'react';
 import {
-  ActivityIndicator, Modal, Pressable, ScrollView, Switch, Text, TextInput, View,
+  ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View,
   type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -100,7 +100,7 @@ export function Picker({ label, options, value, onChange, clearable }: { label: 
       <Txt kind="heading">{label}</Txt>
       <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${current ?? 'انتخاب نشده'}`} onPress={() => setOpen(true)}
         style={{ minHeight: 52, borderRadius: 14, borderWidth: 1.5, borderColor: c.line, backgroundColor: c.card, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Txt color={current ? 'ink' : 'dim'}>{current ?? 'انتخاب کنید'}</Txt><Icon name="chevron-down" size={18} color="dim" />
+        <Txt color={current ? 'ink' : 'dim'}>{current ?? 'انتخاب کن'}</Txt><Icon name="chevron-down" size={18} color="dim" />
       </Pressable>
       <Sheet open={open} onClose={() => setOpen(false)} title={label}>
         {options.length > 12 && <Field label="جست‌وجو" value={q} onChangeText={setQ} />}
@@ -125,9 +125,18 @@ export function Row({ title, note, icon, onPress, right, danger }: { title: stri
   );
 }
 
+/** Drawn here because the platform switch misplaces its knob in right-to-left layouts on some targets. The whole row is the target. */
 export function Toggle({ title, note, value, onChange }: { title: string; note?: string; value: boolean; onChange: (v: boolean) => void }) {
   const c = useColors();
-  return <Row title={title} note={note} right={<Switch accessibilityLabel={title} value={value} onValueChange={onChange} trackColor={{ true: c.teal, false: c.line }} thumbColor="#fff" />} />;
+  return (
+    <Pressable role="switch" accessibilityLabel={title} accessibilityHint={note} aria-checked={value} onPress={() => onChange(!value)}
+      style={{ minHeight: 56, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 14, borderBottomWidth: 1, borderBottomColor: c.line }}>
+      <View style={{ flex: 1 }}><Txt style={{ fontFamily: font.medium }}>{title}</Txt>{note && <Txt kind="small" color="dim">{note}</Txt>}</View>
+      <View style={{ width: 50, height: 30, borderRadius: 15, padding: 3, backgroundColor: value ? c.teal : c.dim, alignItems: value ? 'flex-end' : 'flex-start' }}>
+        <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: c.card }} />
+      </View>
+    </Pressable>
+  );
 }
 
 export function Notice({ tone = 'info', icon, children, action }: PropsWithChildren<{ tone?: 'info' | 'warn'; icon?: IconName; action?: { title: string; onPress: () => void } }>) {

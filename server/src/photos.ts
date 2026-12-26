@@ -24,12 +24,12 @@ async function reencode(input: Buffer): Promise<Buffer> {
     const img = sharp(input, { limitInputPixels: 60_000_000, failOn: 'error' });
     const m = await img.metadata();
     if (!['jpeg', 'png', 'webp', 'heif'].includes(m.format ?? '')) throw new Error('format');
-    if (Math.min(m.width!, m.height!) < 300) throw badInput('عکس خیلی کوچک است. عکسی با کیفیت بهتر انتخاب کنید.');
+    if (Math.min(m.width!, m.height!) < 300) throw badInput('عکس خیلی کوچک است. عکسی با کیفیت بهتر انتخاب کن.');
     return await img.rotate().resize(1440, 1920, { fit: 'inside', withoutEnlargement: true })
       .flatten({ background: '#fff' }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
   } catch (e) {
     if (e instanceof Error && 'status' in e) throw e;
-    throw badInput('این فایل عکس قابل‌خواندن نیست. عکس JPEG یا PNG بفرستید.');
+    throw badInput('این فایل عکس قابل‌خواندن نیست. عکس JPEG یا PNG بفرست.');
   }
 }
 

@@ -50,6 +50,35 @@ List<Widget> aboutFields(Catalog c, Draft d, VoidCallback changed) => [
         ],
     ];
 
+/// Province first, then a city in it. Both are required, so the city is empty until it is chosen again.
+class Place extends ConsumerStatefulWidget {
+  const Place(this.d, {super.key, required this.onChanged});
+  final Draft d;
+  final VoidCallback onChanged;
+  @override
+  ConsumerState<Place> createState() => _PlaceState();
+}
+
+class _PlaceState extends ConsumerState<Place> {
+  late String? province = ref.read(catalogProvider).requireValue.list('cities').where((o) => o['id'] == widget.d.v['city_id']).firstOrNull?['province'];
+  void put(String? city) {
+    widget.d.v['city_id'] = city;
+    widget.onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ref.catalog;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 18, children: [
+      Pick('استان (لازم)', options: c.list('provinces'), value: province, onChanged: (v) { if (v != province) { province = v; put(null); } }),
+      if (province != null) Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 6, children: [
+        Pick('شهر (لازم)', key: ValueKey(province), options: c.list('cities').where((o) => o['province'] == province).toList(), value: widget.d.v['city_id'], onChanged: put),
+        const Text('اگر شهرت در فهرست نیست، نزدیک‌ترین شهر را انتخاب کن.', style: dimText),
+      ]),
+    ]);
+  }
+}
+
 Future<MultipartFile?> pickImage(String name, {ImageSource source = ImageSource.gallery}) async {
   final x = await ImagePicker().pickImage(source: source, maxWidth: 2400, maxHeight: 2400, imageQuality: 92, preferredCameraDevice: CameraDevice.front, requestFullMetadata: false);
   return x == null ? null : MultipartFile.fromBytes(await x.readAsBytes(), filename: '$name.jpg');

@@ -33,6 +33,12 @@ class Conversation extends Model
         return self::create(['match_id' => $match->id, 'started_by' => $by]);
     }
 
+    /** One message, then silence until it is answered. Once both have written, the conversation is open for good. */
+    public function waits(string $userId): bool
+    {
+        return $this->messages()->where('sender_id', $userId)->exists() && $this->messages()->where('sender_id', '<>', $userId)->doesntExist();
+    }
+
     /** The conversation, if this person is in it and it has not ended. */
     public static function openFor(User $user, string $id): self
     {

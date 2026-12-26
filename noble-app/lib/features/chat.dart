@@ -49,6 +49,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   late String? id = widget.id;
   late List<Json>? messages = id == null ? [] : null;
   final out = <_Out>[];
+  /// One message, then it is their turn: the server keeps this rule, we only show it.
+  bool waiting = false;
   bool more = false, typing = false, imaging = false, older = false;
   Object? error;
   Timer? quiet;
@@ -98,6 +100,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       final wasNewest = messages?.where((m) => !m['mine']).firstOrNull?['id'];
       setState(() {
         error = null;
+        waiting = r['waiting'] == true;
         if (before) {
           messages = [...messages!, ...got];
           more = r['more'];
@@ -179,7 +182,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   @override
   Widget build(BuildContext context) {
-    final p = widget.person, list = messages;
+    final p = widget.person, list = messages, fresh = list != null && list.isEmpty;
+    final locked = waiting || fresh && out.any((o) => !o.failed);
     return Scaffold(
       body: SafeArea(
         child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 680), child: Column(children: [
@@ -201,11 +205,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                         _Bubble(key: ValueKey(m['id']), mine: m['mine'], body: m['body'] ?? '', image: m['image'], meta: '${clock(m['created_at'])}${m['read'] ? ' · دیده شد' : ''}'),
                         if (i == list.length - 1 || day(list[i + 1]['created_at']) != day(m['created_at'])) Padding(padding: const EdgeInsets.all(8), child: Text(day(m['created_at']), textAlign: TextAlign.center, style: const TextStyle(color: C.dim, fontSize: 12))),
                       ],
-                      if (more) Btn('پیام‌های قبلی', tone: Tone.plain, busy: older, onTap: () => load(before: true)) else const Padding(padding: EdgeInsets.all(18), child: Text('پول، کد پیامک و عکس خصوصی نفرست. قرار اول را در جای عمومی بگذار.', textAlign: TextAlign.center, style: dimText)),
+                      if (more) Btn('پیام‌های قبلی', tone: Tone.plain, busy: older, onTap: () => load(before: true)) else Padding(padding: const EdgeInsets.all(18), child: Text('${fresh ? 'تا وقتی ${p.name} جواب ندهد فقط همین یک پیام را می‌توانی بفرستی، پس شروع خوبی بنویس.\n\n' : ''}پول، کد پیامک و عکس خصوصی نفرست. قرار اول را در جای عمومی بگذار.', textAlign: TextAlign.center, style: dimText)),
                     ],
                   ),
           ),
-          Padding(
+          if (locked) Container(
+            margin: const EdgeInsets.fromLTRB(12, 6, 12, 14), padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13), decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: C.coal, border: Border.all(color: C.gold.withValues(alpha: .4))),
+            child: Row(spacing: 12, children: [const Icon(Icons.hourglass_empty_rounded, color: C.gold, size: 22), Expanded(child: Text(waiting ? 'پیامت رسید. وقتی ${p.name} جواب بدهد، دوباره می‌توانی بنویسی.' : 'در حال فرستادن…', style: const TextStyle(fontSize: 14, height: 1.6)))]),
+          ) else Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
             child: Row(crossAxisAlignment: CrossAxisAlignment.end, spacing: 8, children: [
               RoundBtn('فرستادن عکس', Icons.add_photo_alternate_outlined, onTap: imaging || id == null ? null : image),

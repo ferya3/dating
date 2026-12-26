@@ -106,6 +106,21 @@ class MessagingTest extends TestCase
         $this->assertSame([], $this->as($me)->getJson('/api/v1/discover')->json('people'));
     }
 
+    public function test_one_message_until_it_is_answered(): void
+    {
+        [$me, $him] = [$this->member(), $this->man()];
+        $say = fn ($u, $id, $body = 'سلام', $client = null) => $this->as($u)->postJson("/api/v1/conversations/$id/messages", ['body' => $body, 'client_id' => $client ?? fake()->uuid()]);
+        $id = $this->write($me, $him, 'سلام', ['client_id' => $first = fake()->uuid()])->json('conversation_id');
+        $say($me, $id)->assertStatus(422)->assertJsonPath('code', 'waiting');
+        $say($me, $id, 'سلام', $first)->assertStatus(201); // a retry is still welcome
+        $this->as($me)->getJson("/api/v1/conversations/$id/messages")->assertJsonPath('waiting', true)->assertJsonCount(1, 'messages');
+        $this->as($him)->getJson("/api/v1/conversations/$id/messages")->assertJsonPath('waiting', false);
+        $say($him, $id)->assertStatus(201);
+        $this->as($me)->getJson("/api/v1/conversations/$id/messages")->assertJsonPath('waiting', false);
+        $say($me, $id)->assertStatus(201);
+        $say($me, $id)->assertStatus(201);
+    }
+
     public function test_a_retried_first_message_is_one_message(): void
     {
         [$me, $him] = [$this->member(), $this->man()];
@@ -140,7 +155,7 @@ class MessagingTest extends TestCase
         $id = $this->write($me, $a)->json('conversation_id');
         $this->write($me, $b)->assertStatus(201);
         $this->write($me, $c)->assertStatus(422)->assertJsonPath('code', 'too_many_new');
-        $this->write($me, $a)->assertStatus(201); // not a new one
+        $this->write($me, $a)->assertStatus(422)->assertJsonPath('code', 'waiting'); // not a new one, but not answered yet
         $this->as($a)->deleteJson("/api/v1/conversations/$id")->assertNoContent();
         $this->write($me, $a)->assertStatus(409)->assertJsonPath('code', 'ended');
         $c->update(['status' => 'limited']);

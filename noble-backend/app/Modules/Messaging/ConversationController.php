@@ -39,7 +39,7 @@ class ConversationController
         $rows = $conversation->messages()->when($in['before'] ?? null, fn ($q, $v) => $q->where('id', '<', $v))->orderByDesc('id')->limit(41)->get();
         $receipts = $this->receipts($conversation);
 
-        return ['messages' => $rows->take(40)->map(fn ($m) => $m->shown($me->id, $receipts)), 'more' => $rows->count() > 40];
+        return ['messages' => $rows->take(40)->map(fn ($m) => $m->shown($me->id, $receipts)), 'more' => $rows->count() > 40, 'waiting' => $conversation->waits($me->id)];
     }
 
     public function send(Request $request, string $id)
@@ -119,8 +119,16 @@ class ConversationController
 
     private function store(User $me, Conversation $conversation, string $clientId, string $body, array $flags, ?string $file = null): array
     {
-        // The same client_id twice is a retry after a lost answer, not a second message.
-        $message = Message::firstOrCreate(['sender_id' => $me->id, 'client_id' => $clientId], ['conversation_id' => $conversation->id, 'body' => $body, 'flags' => $flags, 'file' => $file]);
+        $message = DB::transaction(function () use ($me, $conversation, $clientId, $body, $flags, $file) {
+            Lock::on("talk:{$conversation->id}");
+            // The same client_id twice is a retry after a lost answer, not a second message.
+            $key = ['sender_id' => $me->id, 'client_id' => $clientId];
+            if (! Message::where($key)->exists() && $conversation->waits($me->id)) {
+                throw new ApiError(422, 'waiting', 'پیامت رسیده. وقتی جواب بدهد می‌توانی ادامه بدهی.');
+            }
+
+            return Message::firstOrCreate($key, ['conversation_id' => $conversation->id, 'body' => $body, 'flags' => $flags, 'file' => $file]);
+        });
         if ($message->conversation_id !== $conversation->id) {
             throw ApiError::notFound();
         }

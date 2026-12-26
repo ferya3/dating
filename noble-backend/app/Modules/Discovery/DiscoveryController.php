@@ -36,7 +36,7 @@ class DiscoveryController
     {
         $keys = fn (string $g) => Rule::in(array_keys(config("catalog.$g")));
         $in = $request->validate([
-            'city_id' => ['nullable', $keys('cities')], 'intent' => ['nullable', $keys('intents')], 'interest' => ['nullable', $keys('interests')],
+            'province' => ['nullable', $keys('provinces')], 'city_id' => ['nullable', $keys('cities')], 'intent' => ['nullable', $keys('intents')], 'interest' => ['nullable', $keys('interests')],
             'education' => ['nullable', $keys('education')], 'marital' => ['nullable', $keys('marital')], 'verified' => 'nullable|boolean',
             'height_min' => 'nullable|integer|between:120,230', 'page' => 'nullable|integer|between:1,20',
         ]);
@@ -49,7 +49,8 @@ class DiscoveryController
         if ($me->profile->hidden) {
             return ['people' => [], 'more' => false];
         }
-        $q = Visible::suitableFor($me);
+        $q = Visible::suitableFor($me, anywhere: true);
+        $q->when($in['province'] ?? null, fn ($q, $v) => $q->where('tc.province', $v));
         foreach (['city_id', 'intent', 'education', 'marital'] as $field) {
             $q->when($in[$field] ?? null, fn ($q, $v) => $q->where("tp.$field", $v));
         }

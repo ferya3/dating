@@ -164,7 +164,7 @@ class ProfileTab extends ConsumerWidget {
     final ink = paid ? C.cream : C.ink;
     return Sheetless(title: 'پروفایل', onRefresh: () => ref.refresh(meProvider.future), children: [
       Center(child: Avatar((me['photos'] as List).firstOrNull?['url'], size: 144)), const SizedBox(height: 10),
-      Text('${p['name']}، ${fa(me['age'])}', textAlign: TextAlign.center, style: display(34)), Text('${c.label('cities', p['city_id'])} · ${c.label('intents', p['intent'])}', textAlign: TextAlign.center, style: dimText), const SizedBox(height: 20),
+      Text('${p['name']}، ${fa(me['age'])}', textAlign: TextAlign.center, style: display(34)), Text('${placeOf(c, p['city_id'])} · ${c.label('intents', p['intent'])}', textAlign: TextAlign.center, style: dimText), const SizedBox(height: 20),
       if (warnings > 0) Container(margin: const EdgeInsets.only(bottom: 16), padding: const EdgeInsets.all(14), decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: C.alert.withValues(alpha: .5))), child: Text('تا حالا ${fa(warnings)} تذکر گرفته‌ای. تکرار تخلف به بسته شدن حساب می‌رسد.', style: const TextStyle(fontSize: 14))),
       Semantics(button: true, child: GestureDetector(onTap: () => go(context, const PremiumPage()), child: Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), gradient: paid ? null : C.gild, border: paid ? Border.all(color: C.gold.withValues(alpha: .5)) : null), child: Row(spacing: 14, children: [Icon(Icons.workspace_premium_outlined, size: 34, color: ink), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(paid ? 'اشتراک ${tierNames[sub['tier']]}' : 'NOBLE Premium', style: display(24, color: ink)), Text(paid ? 'تا ${fullDate(sub['until'])}' : 'پسند نامحدود، دیدن همه‌ی علاقه‌مندان و جزئیات سازگاری', style: TextStyle(fontSize: 13, color: ink))]))])))), const SizedBox(height: 12),
       row(Icons.edit_outlined, 'ویرایش پروفایل', 'عکس‌ها، معرفی، پرسش‌ها', const EditPage()),
@@ -205,6 +205,6 @@ class _EditPageState extends ConsumerState<EditPage> {
   @override
   Widget build(BuildContext context) {
     final c = ref.catalog;
-    return Sheetless(back: true, title: 'ویرایش پروفایل', bottom: Btn('ذخیره', busy: busy, onTap: save), children: [for (final w in [const PhotoGrid(), Field('نام یا نام مستعار', controller: d.name, max: 30), Pick('شهر', options: c.list('cities'), value: d.v['city_id'], onChanged: (v) => setState(() => d.v['city_id'] = v)), ...aboutFields(c, d, changed), ...goalFields(c, d, changed), interestField(c, d, changed)]) Padding(padding: const EdgeInsets.only(bottom: 20), child: w)]);
+    return Sheetless(back: true, title: 'ویرایش پروفایل', bottom: Btn('ذخیره', busy: busy, onTap: save), children: [for (final w in [const PhotoGrid(), Field('نام یا نام مستعار', controller: d.name, max: 30), Place(d, onChanged: changed), ...aboutFields(c, d, changed), ...goalFields(c, d, changed), interestField(c, d, changed)]) Padding(padding: const EdgeInsets.only(bottom: 20), child: w)]);
   }
 }

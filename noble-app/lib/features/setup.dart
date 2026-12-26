@@ -61,7 +61,7 @@ class _SetupState extends ConsumerState<Setup> {
           Field('نام یا نام مستعار', controller: d.name, max: 30, hint: 'لازم نیست نام خانوادگی بنویسی.', onChanged: (_) => changed()),
           Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 10, children: [Expanded(flex: 3, child: Field('روز تولد', controller: dd, number: true, max: 2, onChanged: (_) => changed())), Expanded(flex: 5, child: Pick('ماه', options: [for (final (i, m) in months.indexed) {'id': '${i + 1}', 'label': m}], value: month, onChanged: (v) => setState(() => month = v))), Expanded(flex: 4, child: Field('سال', controller: y, number: true, max: 4, placeholder: '۱۳۷۵', onChanged: (_) => changed()))]),
           if (born != null) Text('${fa(ageOf(born))} ساله. دیگران فقط سنت را می‌بینند.', style: dimText),
-          Choices('من', options: c.list('genders'), value: [?gender], onChanged: (v) => setState(() => gender = v.first)), Pick('شهر', options: c.list('cities'), value: d.v['city_id'], onChanged: (v) => setState(() => d.v['city_id'] = v)),
+          Choices('من', options: c.list('genders'), value: [?gender], onChanged: (v) => setState(() => gender = v.first)), Place(d, onChanged: changed),
         ],
       1 => goalFields(c, d, changed),
       2 => [interestField(c, d, changed)],

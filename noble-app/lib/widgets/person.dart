@@ -36,7 +36,13 @@ class NameLine extends StatelessWidget {
       ]);
 }
 
-String whereOf(Catalog c, Person p) => [c.label('cities', p.raw['city']), if ((p.raw['distance_km'] ?? 0) > 0) 'حدود ${fa(p.raw['distance_km'])} کیلومتر', c.label('intents', p.raw['intent'])].where((x) => x.isNotEmpty).join(' · ');
+/// "Kashan, Isfahan"; the province is left out where it would repeat the city, and abroad.
+String placeOf(Catalog c, String? city) {
+  final o = c.list('cities').where((x) => x['id'] == city).firstOrNull, province = c.label('provinces', o?['province']);
+  return o == null ? '' : o['province'] == 'abroad' || province == o['label'] ? o['label'] : '${o['label']}، $province';
+}
+
+String whereOf(Catalog c, Person p) => [placeOf(c, p.raw['city']), if ((p.raw['distance_km'] ?? 0) > 0) 'حدود ${fa(p.raw['distance_km'])} کیلومتر', c.label('intents', p.raw['intent'])].where((x) => x.isNotEmpty).join(' · ');
 
 /// The number, inside a ring filled to the same amount.
 class Score extends StatelessWidget {

@@ -39,8 +39,11 @@ class Visible
                 ->orWhere(fn ($x) => $x->whereColumn('h.user_id', 'tu.id')->whereIn('h.identifier_hash', $hashes))));
     }
 
-    /** Visible, plus both people's hard limits: goal, age, distance, verification and dealbreakers. */
-    public static function suitableFor(User $me): Builder
+    /**
+     * Visible, plus both people's hard limits: goal, age, distance, verification and dealbreakers.
+     * Search passes anywhere: it asks for a province itself, and must not be held to the one chosen for discovery.
+     */
+    public static function suitableFor(User $me, bool $anywhere = false): Builder
     {
         $p = $me->profile;
         $f = $me->preference;
@@ -51,6 +54,9 @@ class Visible
             ->whereRaw('(tf.max_distance_km is null or st_dwithin(tc.point, (select point from cities where id = ?), tf.max_distance_km * 1000))', [$p->city_id]);
         if ($f->max_distance_km) {
             $q->whereRaw('st_dwithin(tc.point, (select point from cities where id = ?), ?)', [$p->city_id, $f->max_distance_km * 1000]);
+        }
+        if ($f->province && ! $anywhere) {
+            $q->where('tc.province', $f->province);
         }
         if ($f->only_verified) {
             $q->whereNotNull('tp.verified_at');

@@ -53,8 +53,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final c = ref.catalog;
     Widget pick(String k, String label, String group) => Pick(label, empty: 'همه', options: c.list(group), value: filters[k], onChanged: (v) => put(k, v));
     return Sheetless(back: true, title: 'جست‌وجو', children: [
-      Row(spacing: 10, children: [Expanded(child: pick('city_id', 'شهر', 'cities')), Expanded(child: pick('intent', 'هدف', 'intents'))]), const SizedBox(height: 12),
-      Row(spacing: 10, children: [Expanded(child: pick('interest', 'علاقه', 'interests')), Expanded(child: pick('education', 'تحصیلات', 'education'))]), const SizedBox(height: 8),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 10, children: [
+        Expanded(child: Pick('استان', empty: 'همه', options: c.list('provinces'), value: filters['province'], onChanged: (v) { filters['city_id'] = null; put('province', v); })),
+        Expanded(child: Pick('شهر', empty: filters['province'] == null ? 'اول استان' : 'همه', options: c.list('cities').where((o) => o['province'] == filters['province']).toList(), value: filters['city_id'], onChanged: (v) => put('city_id', v))),
+      ]), const SizedBox(height: 12),
+      Row(spacing: 10, children: [Expanded(child: pick('intent', 'هدف', 'intents')), Expanded(child: pick('interest', 'علاقه', 'interests')), Expanded(child: pick('education', 'تحصیلات', 'education'))]), const SizedBox(height: 8),
       Toggle('فقط هویت‌های تأییدشده', value: filters['verified'] == '1', onChanged: (v) => put('verified', v ? '1' : null)), const SizedBox(height: 14),
       PeopleGrid(found, onOpen: (p) => openPerson(context, ref, p, () => setState(() => found.removeWhere((x) => x.id == p.id)))), const SizedBox(height: 16),
       if (busy) const Center(child: CircularProgressIndicator(strokeWidth: 2)) else if (error != null) Blank('بارگذاری نشد', note: errorText(error!), action: 'تلاش دوباره', onAction: load) else if (found.isEmpty) const Blank('کسی پیدا نشد', note: 'محدوده‌ی سن و فاصله از تنظیماتت هم در جست‌وجو اثر دارد.') else if (more) Btn('بیشتر', tone: Tone.line, onTap: () => load(next: true)),

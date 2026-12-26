@@ -18,6 +18,19 @@ export function Goal({ draft, set }: Props) {
   const c = useCatalog();
   return <><Choices label="دنبال چه هستی؟" options={c?.intents ?? []} value={[draft.intent].filter(Boolean)} onChange={(v) => set({ intent: v[0] ?? "" })} note="فقط کسانی را نشانت می‌دهیم که هدفشان با تو جور باشد." /><Choices label="می‌خواهم آشنا شوم با" options={c?.seeking ?? []} value={[draft.seeking].filter(Boolean)} onChange={(v) => set({ seeking: v[0] ?? "" })} /></>;
 }
+/** Province first, then a city in it. Both are required, so the city is empty until it is chosen again. */
+export function Place({ draft, set }: Props) {
+  const c = useCatalog();
+  const [chosen, setChosen] = useState<string>();
+  const province = chosen ?? c?.cities.find((o) => o.id === draft.city_id)?.province ?? "";
+  return (
+    <div className="grid grid-cols-2 content-start gap-x-3 gap-y-1.5">
+      <Select label="استان (لازم)" options={c?.provinces ?? []} value={province} onChange={(v) => { setChosen(v); set({ city_id: "" }); }} />
+      <Select label="شهر (لازم)" options={c?.cities.filter((o) => o.province === province) ?? []} value={draft.city_id} onChange={(city_id) => set({ city_id })} />
+      <p className="col-span-2 text-sm text-dim">{province ? "اگر شهرت در فهرست نیست، نزدیک‌ترین شهر را انتخاب کن." : "اول استان را انتخاب کن."}</p>
+    </div>
+  );
+}
 export function Interests({ draft, set }: Props) {
   return <Choices label={`علاقه‌ها (${fa(draft.interests.length)} از ۱۰)`} max={10} options={useCatalog()?.interests ?? []} value={draft.interests} onChange={(interests) => set({ interests })} />;
 }

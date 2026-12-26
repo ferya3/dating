@@ -41,6 +41,7 @@ class _FiltersPageState extends ConsumerState<FiltersPage> {
       const Text('این‌ها قطعی‌اند: کسی که بیرون از آن‌ها باشد، با هر درصدی، نشان داده نمی‌شود.', style: dimText), const SizedBox(height: 18),
       Text('از ${fa(f['age_min'])} تا ${fa(f['age_max'])} سال', style: display(26)),
       RangeSlider(min: 18, max: 99, divisions: 81, activeColor: C.gold, inactiveColor: C.stone, values: RangeValues((f['age_min'] as int).toDouble(), (f['age_max'] as int).toDouble()), semanticFormatterCallback: (v) => '${fa(v.round())} سال', onChanged: (v) => setState(() { f['age_min'] = v.start.round(); f['age_max'] = v.end.round(); })), const SizedBox(height: 14),
+      Pick('استان', empty: 'همه‌ی استان‌ها', options: c.list('provinces'), value: f['province'], onChanged: (v) => setState(() => f['province'] = v)), const SizedBox(height: 18),
       Pick('فاصله', empty: 'همه‌جا', options: [for (final km in [50, 200, 500, 2000]) {'id': '$km', 'label': 'تا ${fa(km)} کیلومتر'}], value: const [50, 200, 500, 2000].contains(f['max_distance_km']) ? '${f['max_distance_km']}' : null, onChanged: (v) => setState(() => f['max_distance_km'] = v == null ? null : int.parse(v))), const SizedBox(height: 26),
       Text('فیلترهای پیشرفته', style: display(26)), if (limit != null) Text('در حساب رایگان ${fa(limit)} مورد', style: dimText),
       Toggle('فقط هویت‌های تأییدشده', value: f['only_verified'], onChanged: (v) => setState(() => f['only_verified'] = v)),

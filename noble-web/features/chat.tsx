@@ -1,6 +1,6 @@
 "use client";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, ArrowUp, ImagePlus, MoreHorizontal, ShieldAlert } from "lucide-react";
+import { ArrowRight, ArrowUp, Hourglass, ImagePlus, MoreHorizontal, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -13,7 +13,7 @@ import { api, ApiError, errorText, media } from "@/services/api";
 import { clock, day } from "@/services/fa";
 import type { Message, Person } from "@/services/types";
 
-type Page = { messages: Message[]; more: boolean };
+type Page = { messages: Message[]; more: boolean; waiting: boolean };
 type Out = { client_id: string; body: string; failed?: boolean };
 const WARN: Record<string, string> = {
   money: "حرف پول یا اطلاعات بانکی است. به کسی که حضوری نمی‌شناسی پول نفرست؛ رایج‌ترین کلاهبرداری همین است.",
@@ -36,6 +36,10 @@ export function Chat({ id, person }: { id: string | null; person: Person }) {
   const file = useRef<HTMLInputElement>(null);
   const lastTyping = useRef(0);
   const messages = q.data?.pages.flatMap((p) => p.messages) ?? [];
+  const fresh = !id || (!!q.data && !messages.length);
+  // One message, then it is their turn: the server keeps this rule, we only show it.
+  const waiting = q.data?.pages[0].waiting ?? false;
+  const locked = waiting || (fresh && out.some((o) => !o.failed));
   const newest = messages.find((m) => !m.mine)?.id;
   useEvents(useCallback((type, data) => { if (data.conversation_id !== id) return; if (type === "typing") setTyping(true); if (type === "message") setTyping(false); }, [id]));
   useEffect(() => { if (!typing) return; const t = setTimeout(() => setTyping(false), 4000); return () => clearTimeout(t); }, [typing]);
@@ -78,12 +82,12 @@ export function Chat({ id, person }: { id: string | null; person: Person }) {
           {m.flags.filter((f) => WARN[f]).slice(0, 1).map((f) => <p key={f} className="flex gap-3 rounded-xl border border-alert/45 p-3.5 text-sm"><ShieldAlert className="mt-0.5 size-5 shrink-0 text-alert" aria-hidden />{WARN[f]}</p>)}</div>; })}
         {id && q.isPending && <State busy />}
         {q.hasNextPage && <Button tone="plain" busy={q.isFetchingNextPage} onClick={() => q.fetchNextPage()}>پیام‌های قبلی</Button>}
-        {(!id || q.data) && !q.hasNextPage && <p className="mx-auto max-w-sm pt-4 pb-2 text-center text-sm text-dim">پول، کد پیامک و عکس خصوصی نفرست. قرار اول را در جای عمومی بگذار.</p>}
+        {(!id || q.data) && !q.hasNextPage && <p className="mx-auto max-w-sm pt-4 pb-2 text-center text-sm text-dim">{fresh && <span className="mb-3 block">تا وقتی {person.name} جواب ندهد فقط همین یک پیام را می‌توانی بفرستی، پس شروع خوبی بنویس.</span>}پول، کد پیامک و عکس خصوصی نفرست. قرار اول را در جای عمومی بگذار.</p>}
       </div>
-      <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-end gap-2 pt-2 pb-[calc(0.9rem+env(safe-area-inset-bottom))]">
+      {locked ? <p role="status" className="mt-2 mb-[calc(1rem+env(safe-area-inset-bottom))] flex items-center gap-3 rounded-2xl border border-gold/40 bg-coal px-4 py-3.5 text-sm"><Hourglass className="size-5 shrink-0 text-gold" aria-hidden />{waiting ? `پیامت رسید. وقتی ${person.name} جواب بدهد، دوباره می‌توانی بنویسی.` : "در حال فرستادن…"}</p> : <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-end gap-2 pt-2 pb-[calc(0.9rem+env(safe-area-inset-bottom))]">
         <Round label="فرستادن عکس" icon={ImagePlus} disabled={sending || !id} onClick={() => file.current?.click()} /><input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) image(f); }} />
         <textarea aria-label="پیام" placeholder="پیام…" rows={1} maxLength={2000} value={text} onChange={(e) => type(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia("(pointer: fine)").matches) { e.preventDefault(); send(); } }} className="field-sizing-content max-h-36 min-h-12 grow resize-none rounded-2xl border border-line bg-coal px-4 py-2.5 outline-none placeholder:text-dim focus:border-gold" />
-        <Round gold type="submit" label="فرستادن" icon={ArrowUp} disabled={!text.trim()} /></form>
+        <Round gold type="submit" label="فرستادن" icon={ArrowUp} disabled={!text.trim()} /></form>}
       <SafetySheet person={person} conversationId={id ?? undefined} open={menu} onClose={() => setMenu(false)} onGone={() => router.replace("/messages")} />
     </div>
   );

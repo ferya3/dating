@@ -145,10 +145,19 @@ class MatchingTest extends TestCase
     public function test_search_filters(): void
     {
         $me = $this->member();
+        $north = $this->man(['city_id' => 'babol']);
         $tall = $this->man(['height' => 190, 'city_id' => 'karaj']);
         $this->man(['height' => 170]);
         $this->as($me)->getJson('/api/v1/search?height_min=180')->assertOk()->assertJsonCount(1, 'people')->assertJsonPath('people.0.id', $tall->id);
         $this->as($me)->getJson('/api/v1/search?city_id=karaj')->assertJsonCount(1, 'people');
+        $this->as($me)->getJson('/api/v1/search?province=mazandaran')->assertJsonCount(1, 'people')->assertJsonPath('people.0.id', $north->id);
+        // The province kept for discovery narrows discovery, not search.
+        $wish = ['age_min' => 18, 'age_max' => 99, 'max_distance_km' => null, 'only_verified' => false, 'dealbreakers' => (object) []];
+        $this->as($me)->putJson('/api/v1/preferences', [...$wish, 'province' => 'alborz'])->assertOk()->assertJsonPath('province', 'alborz');
+        $this->as($me)->getJson('/api/v1/discover')->assertJsonCount(1, 'people')->assertJsonPath('people.0.id', $tall->id);
+        $this->as($me)->getJson('/api/v1/search?province=tehran')->assertJsonCount(1, 'people');
+        $this->as($me)->putJson('/api/v1/preferences', $wish)->assertOk()->assertJsonPath('province', 'alborz'); // older apps do not send it
+        $this->as($me)->putJson('/api/v1/preferences', [...$wish, 'province' => 'nowhere'])->assertStatus(422);
         $this->as($me)->getJson('/api/v1/search?height_min=180&verified=1')->assertStatus(402);
     }
 

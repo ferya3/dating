@@ -1,6 +1,6 @@
 "use client";
 import { BadgeCheck, Baby, Briefcase, Cigarette, GraduationCap, HeartHandshake, Lock, Ruler, type LucideIcon } from "lucide-react";
-import { useCatalog, useLabel } from "@/hooks/data";
+import { useCatalog, useLabel, usePlace } from "@/hooks/data";
 import { media } from "@/services/api";
 import { fa } from "@/services/fa";
 import type { Compatibility, Part, Person } from "@/services/types";
@@ -16,7 +16,8 @@ export function Name({ person, className }: { person: Person; className?: string
 }
 export function Where({ person }: { person: Person }) {
   const label = useLabel();
-  return <>{[label("cities", person.city), person.distance_km ? `حدود ${fa(person.distance_km)} کیلومتر` : null, label("intents", person.intent)].filter(Boolean).join(" · ")}</>;
+  const place = usePlace();
+  return <>{[place(person.city), person.distance_km ? `حدود ${fa(person.distance_km)} کیلومتر` : null, label("intents", person.intent)].filter(Boolean).join(" · ")}</>;
 }
 
 /** The number, inside a ring filled to the same amount. */

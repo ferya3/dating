@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ask } from "@/components/dialog";
 import { Button, Choices, Field, Select, State } from "@/components/ui";
-import { About, emptyDraft, Goal, Interests, PhotoGrid, Prompts, Quiz, type Draft } from "@/features/profile-form";
+import { About, emptyDraft, Goal, Interests, Place, PhotoGrid, Prompts, Quiz, type Draft } from "@/features/profile-form";
 import { useCatalog, useMe } from "@/hooks/data";
 import { api, ApiError, errorText } from "@/services/api";
 import { birthDate, fa, MONTHS } from "@/services/fa";
@@ -48,7 +48,7 @@ export default function Setup() {
       {at === 0 && <><Field label="نام یا نام مستعار" maxLength={30} value={draft.name} onChange={(e) => p.set({ name: e.target.value })} hint="لازم نیست نام خانوادگی بنویسی." />
         <div className="grid grid-cols-[1fr_1.5fr_1.2fr] gap-3"><Field label="روز تولد" inputMode="numeric" maxLength={2} value={born.d} onChange={(e) => setBorn({ ...born, d: e.target.value })} /><Select label="ماه" options={MONTHS.map((label, i) => ({ id: String(i + 1), label }))} value={born.m} onChange={(m) => setBorn({ ...born, m })} /><Field label="سال" inputMode="numeric" maxLength={4} placeholder="۱۳۷۵" value={born.y} onChange={(e) => setBorn({ ...born, y: e.target.value })} /></div>
         {age !== null && <p className="-mt-4 text-sm text-dim">{fa(age)} ساله. دیگران فقط سنت را می‌بینند.</p>}
-        <Choices label="من" options={catalog.genders} value={gender} onChange={setGender} /><Select label="شهر" options={catalog.cities} value={draft.city_id} onChange={(city_id) => p.set({ city_id })} /></>}
+        <Choices label="من" options={catalog.genders} value={gender} onChange={setGender} /><Place {...p} /></>}
       {at === 1 && <Goal {...p} />}{at === 2 && <Interests {...p} />}
       {at === 3 && <><About {...p} /><Prompts {...p} /><fieldset className="grid gap-3 border-t border-line pt-5">
         {([["terms", "قوانین NOBLE را می‌پذیرم و ۱۸ سال یا بیشتر دارم."], ["sensitive", "رضایت می‌دهم اینکه با چه کسی می‌خواهم آشنا شوم و جواب پرسش‌هایم درباره‌ی باورهایم، فقط برای پیشنهاد افراد پردازش شود. هر وقت بخواهم می‌توانم با حذف حساب این رضایت را پس بگیرم."]] as const).map(([k, t]) => <label key={k} className="flex cursor-pointer gap-3"><input type="checkbox" checked={consent[k]} onChange={(e) => setConsent({ ...consent, [k]: e.target.checked })} className="mt-1.5 size-5 shrink-0 accent-gold" /><span className="text-sm">{t}</span></label>)}<a href="/terms" target="_blank" className="text-sm text-gold underline underline-offset-4">خواندن قوانین و حریم خصوصی</a></fieldset></>}

@@ -32,6 +32,7 @@ function Filters() {
   return (
     <section id="filters" className="grid gap-6"><div><h2 className="text-3xl">چه کسی را نشانم بده</h2><p className="text-sm text-dim">این‌ها قطعی‌اند: کسی که بیرون از آن‌ها باشد، با هر درصدی، نشان داده نمی‌شود.</p></div>
       <div className="flex flex-wrap gap-x-10 gap-y-4">{age("age_min", "از")}{age("age_max", "تا")}</div>
+      <Select label="استان" empty="همه‌ی استان‌ها" options={c?.provinces ?? []} value={f.province} onChange={(v) => setF({ ...f, province: v || null })} />
       <Select label="فاصله" empty="همه‌جا" options={km} value={f.max_distance_km ? String(f.max_distance_km) : null} onChange={(v) => setF({ ...f, max_distance_km: v ? Number(v) : null })} />
       <div className="grid gap-5 rounded-2xl border border-line p-5"><p className="text-sm text-dim">فیلترهای پیشرفته{limit !== null && ` (در حساب رایگان ${fa(limit)} مورد)`}</p>
         <Toggle title="فقط هویت‌های تأییدشده" checked={f.only_verified} onChange={(only_verified) => setF({ ...f, only_verified })} />

@@ -74,7 +74,7 @@ class ProfileController
         $lists = ['smoking', 'marital', 'children', 'education'];
         $in = $request->validate([
             'age_min' => 'required|integer|between:18,99', 'age_max' => 'required|integer|between:18,99|gte:age_min',
-            'max_distance_km' => 'nullable|integer|between:10,20000', 'only_verified' => 'required|boolean', 'dealbreakers' => 'present|array:'.implode(',', $lists),
+            'max_distance_km' => 'nullable|integer|between:10,20000', 'province' => ['sometimes', 'nullable', Rule::in(array_keys(config('catalog.provinces')))], 'only_verified' => 'required|boolean', 'dealbreakers' => 'present|array:'.implode(',', $lists),
             ...collect($lists)->mapWithKeys(fn ($l) => ["dealbreakers.$l" => 'array|min:1', "dealbreakers.$l.*" => [Rule::in(array_keys(config("catalog.$l")))]])->all(),
         ]);
         $user = $request->user();

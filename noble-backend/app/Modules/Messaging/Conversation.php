@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Modules\Messaging;
+
+use App\Modules\Matching\PairMatch;
+use App\Modules\Users\User;
+use App\Shared\ApiError;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Conversation extends Model
+{
+    use HasUuids;
+
+    protected $guarded = [];
+
+    public function match(): BelongsTo
+    {
+        return $this->belongsTo(PairMatch::class, 'match_id');
+    }
+
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class);
+    }
+
+    /** The conversation, if this person is in it and the match has not ended. */
+    public static function openFor(User $user, string $id): self
+    {
+        return self::whereKey($id)->whereHas('match', fn ($q) => $q->whereNull('ended_at')->where(fn ($x) => $x->where('user_a', $user->id)->orWhere('user_b', $user->id)))
+            ->with('match')->first() ?? throw ApiError::notFound();
+    }
+}

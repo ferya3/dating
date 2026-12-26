@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Providers;
+
+use App\Modules\Authentication\AccessToken;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
+use RuntimeException;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        Sanctum::usePersonalAccessTokenModel(AccessToken::class);
+        foreach (['api' => 240, 'messages' => 40, 'uploads' => 15] as $name => $perMinute) {
+            RateLimiter::for($name, fn (Request $r) => Limit::perMinute($perMinute)->by("$name:".($r->user()?->id ?? $r->ip())));
+        }
+        if ($this->app->isProduction()) {
+            $this->refuseUnsafeSettings();
+        }
+    }
+
+    /** Better not to start than to print sign-in codes in a log or hand out free subscriptions. */
+    private function refuseUnsafeSettings(): void
+    {
+        $problems = array_keys(array_filter([
+            'HASH_KEY must be at least 32 characters' => strlen((string) config('noble.hash_key')) < 32,
+            'SMS_DRIVER must be a real provider' => config('noble.sms.driver') === 'log',
+            'MAIL_MAILER must be a real mailer' => in_array(config('mail.default'), ['log', 'array'], true),
+            'PAYMENT_GATEWAY must be a real gateway' => config('noble.payments.gateway') === 'fake',
+            'APP_DEBUG must be false' => (bool) config('app.debug'),
+        ]));
+        if ($problems) {
+            throw new RuntimeException('Refusing to run in production: '.implode('; ', $problems));
+        }
+    }
+}

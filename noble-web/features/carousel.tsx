@@ -19,7 +19,7 @@ export function Carousel({ people, ...actions }: { people: Person[] } & Actions)
   const end = (x: number) => { if (from.current === null || n < 2) return; const dx = x - from.current; from.current = null; if (Math.abs(dx) > 40) { moved.current = true; setTurn(turn + (dx > 0 ? 1 : -1)); } };
   return (
     <div className="relative" role="group" aria-roledescription="carousel" aria-label="پروفایل‌های پیشنهادی">
-      <div className="relative -mx-4 h-[max(25rem,calc(100dvh-20.6rem))] touch-pan-y overflow-hidden select-none sm:-mx-6 lg:mx-0 lg:h-[max(28rem,calc(100dvh-23.5rem))]"
+      <div className="relative -mx-4 h-[max(25rem,calc(100dvh-16.1rem))] touch-pan-y overflow-hidden select-none sm:-mx-6 lg:mx-0 lg:h-[max(28rem,calc(100dvh-19.5rem))]"
         onPointerDown={(e) => { from.current = e.clientX; moved.current = false; }} onPointerUp={(e) => end(e.clientX)} onPointerCancel={() => { from.current = null; }} onDragStart={(e) => e.preventDefault()}
         onClickCapture={(e) => { if (moved.current) { e.stopPropagation(); e.preventDefault(); moved.current = false; } }}>
         {people.map((p, i) => { const d = place(i); return (

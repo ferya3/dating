@@ -10,6 +10,7 @@ return [
 
     'media_disk' => env('MEDIA_DISK', 'media'),
     'max_photos' => 6,
+    'max_stories' => 10, // at the same time
     'new_conversations_per_day' => 50, // against spam: how many people one member can write to first
 
     // What each tier can do. null means unlimited.

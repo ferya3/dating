@@ -11,13 +11,12 @@ import '../widgets/person.dart';
 import '../widgets/ui.dart';
 import 'actions.dart';
 import 'chat.dart';
-import 'news.dart';
 import 'settings.dart';
-import 'tabs.dart';
+import 'stories.dart';
 
 class DiscoverTab extends ConsumerStatefulWidget {
-  const DiscoverTab({super.key, required this.onMenu, required this.onSearch});
-  final VoidCallback onMenu, onSearch;
+  const DiscoverTab({super.key, required this.onSearch});
+  final VoidCallback onSearch;
   @override
   ConsumerState<DiscoverTab> createState() => _DiscoverTabState();
 }
@@ -36,62 +35,34 @@ class _DiscoverTabState extends ConsumerState<DiscoverTab> {
     if (done) drop(p);
   }
 
-  Future<void> undo() async {
-    try {
-      final r = await ref.api.post('/likes/rewind');
-      if (r['person'] != null && mounted) ref.read(deckProvider.notifier).putBack(r['person']);
-    } catch (e) {
-      if (mounted) await problem(context, e);
-    }
-  }
-
-  Future<void> more() async {
-    final news = (ref.read(newsProvider).value ?? const []).any((n) => n['read_at'] == null);
-    final choice = await openSheet<String>(context, title: 'بیشتر', builder: (s) => Column(spacing: 10, children: [
-          Btn(news ? 'اعلان‌ها (تازه دارد)' : 'اعلان‌ها', icon: Icons.notifications_none_rounded, tone: Tone.line, onTap: () => Navigator.pop(s, 'news')),
-          Btn('چه کسی را نشانم بده', icon: Icons.tune_rounded, tone: Tone.line, onTap: () => Navigator.pop(s, 'filters')),
-          Btn('برگرداندن آخرین نفری که رد کردم', icon: Icons.undo_rounded, tone: Tone.line, onTap: () => Navigator.pop(s, 'undo')),
-          Btn('تازه کردن پیشنهادها', icon: Icons.refresh_rounded, tone: Tone.line, onTap: () => Navigator.pop(s, 'refresh')),
-        ]));
-    if (!mounted) return;
-    switch (choice) {
-      case 'news': go(context, const NewsPage());
-      case 'filters': go(context, const FiltersPage());
-      case 'undo': await undo();
-      case 'refresh': ref.invalidate(deckProvider);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final mine = ref.me['photos'] as List, approved = mine.any((p) => p['status'] == 'approved');
     final talks = ref.watch(conversationsProvider).value ?? const <Json>[], deck = ref.watch(deckProvider);
     final near = people(deck.value?['people'] ?? const []);
-    final news = (ref.watch(newsProvider).value ?? const []).any((n) => n['read_at'] == null), likes = ref.watch(likesProvider).value?['total'] as int? ?? 0;
+    final stories = ref.watch(storiesProvider).value, own = List<Json>.from(stories?['mine'] ?? const []), told = List<Json>.from(stories?['people'] ?? const []);
+    // Those with a story come first, and nobody is there twice.
+    bool quiet(Object? id) => !told.any((s) => s['person']['id'] == id);
+    final talking = talks.where((c) => quiet(c['person']['id'])).take(8).toList(), others = near.where((p) => quiet(p.id)).take(max(0, 10 - told.length - talking.length));
     final sort = ref.watch(sortProvider), bar = MediaQuery.paddingOf(context).bottom;
-    Widget dot(Widget child, bool on) => Stack(children: [child, if (on) const PositionedDirectional(top: 2, end: 2, child: IgnorePointer(child: CircleAvatar(radius: 6, backgroundColor: C.black, child: CircleAvatar(radius: 4.5, backgroundColor: C.accent))))]);
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: LayoutBuilder(builder: (context, box) {
-          final rest = 80.0 + 104 + 72 + 62 + (approved ? 0 : 62);
+          final rest = 70.0 + 108 + 62 + (approved ? 0 : 62);
           return RefreshIndicator(
             color: C.cream, backgroundColor: C.stone,
-            onRefresh: () { ref..invalidate(conversationsProvider)..invalidate(newsProvider)..invalidate(likesProvider); return ref.refresh(deckProvider.future); },
+            onRefresh: () { ref..invalidate(conversationsProvider)..invalidate(newsProvider)..invalidate(likesProvider)..invalidate(storiesProvider); return ref.refresh(deckProvider.future); },
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SizedBox(height: 80, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: Row(children: [
-                  dot(RoundBtn(likes > 0 ? 'منو، ${fa(likes)} پسند تازه' : 'منو', Icons.menu_rounded, onTap: widget.onMenu), likes > 0), const SizedBox(width: 14),
-                  Expanded(child: Semantics(header: true, child: const Text('خانه', style: TextStyle(fontSize: 27, height: 1.4)))),
-                  dot(RoundBtn(news ? 'بیشتر، اعلان تازه داری' : 'بیشتر', Icons.more_vert_rounded, onTap: more), news),
-                ]))),
-                SizedBox(height: 104, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 13), children: [
-                  _Face(mine.firstOrNull?['url'], 'تو', hint: 'عکس‌ها و پروفایل خودت', plus: true, onTap: () => go(context, const EditPage())),
-                  for (final c in talks.take(8)) _Face.talk(c, onTap: () => go(context, ChatPage(id: c['id'], person: Person(c['person'])))),
-                  for (final p in near.take(max(0, 10 - talks.length))) _Face(p.photos.firstOrNull, p.name, ring: C.red, hint: 'دیدن پروفایل ${p.name}', onTap: () => openPerson(context, ref, p, () => drop(p))),
+                Container(height: 70, padding: const EdgeInsets.fromLTRB(20, 12, 20, 4), child: _SearchBar(onSearch: widget.onSearch)),
+                SizedBox(height: 108, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(13, 8, 13, 0), children: [
+                  _Face(mine.firstOrNull?['url'], 'تو', ring: own.isEmpty ? null : C.red, hint: own.isEmpty ? 'گذاشتن استوری' : 'دیدن استوری خودت', onAdd: () => addStory(context, ref), onTap: () => own.isEmpty ? addStory(context, ref) : openStories(context, ref, [Reel(null, own)], 0)),
+                  for (final (i, s) in told.indexed) _Face(Person(s['person']).photos.firstOrNull, s['person']['name'], ring: s['seen'] ? C.stone : C.amber, hint: 'استوری ${s['person']['name']}، ${s['seen'] ? 'دیده‌ای' : 'تازه'}', onTap: () => openStories(context, ref, [for (final t in told) Reel(Person(t['person']), List<Json>.from(t['stories']))], i, onGone: drop)),
+                  for (final c in talking) _Face.talk(c, onTap: () => go(context, ChatPage(id: c['id'], person: Person(c['person'])))),
+                  for (final p in others) _Face(p.photos.firstOrNull, p.name, ring: C.red, hint: 'دیدن پروفایل ${p.name}', onTap: () => openPerson(context, ref, p, () => drop(p))),
                 ])),
-                SizedBox(height: 72, child: Center(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: _SearchBar(onSearch: widget.onSearch)))),
                 SizedBox(height: 62, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(20, 8, 20, 10), children: [
                   for (final (id, label) in const [('all', 'همه'), ('new', 'تازه‌ها'), ('nearby', 'نزدیک'), ('popular', 'محبوب')]) Padding(padding: const EdgeInsetsDirectional.only(end: 11), child: _Sort(label, on: id == sort, onTap: () => ref.read(sortProvider.notifier).pick(id))),
                 ])),
@@ -115,29 +86,31 @@ class _DiscoverTabState extends ConsumerState<DiscoverTab> {
 
 /// A round picture with a ring and a name: you, the people you talk to, then the people suggested.
 class _Face extends StatelessWidget {
-  const _Face(this.url, this.name, {required this.hint, required this.onTap, this.ring, this.plus = false, this.count = 0});
+  const _Face(this.url, this.name, {required this.hint, required this.onTap, this.ring, this.onAdd, this.count = 0});
   factory _Face.talk(Json c, {required VoidCallback onTap}) {
     final p = Person(c['person']), n = c['unread'] as int;
-    return _Face(p.photos.firstOrNull, p.name, ring: n > 0 ? C.amber : C.red, count: n, hint: n > 0 ? 'گفتگو با ${p.name}، ${fa(n)} پیام نخوانده' : 'گفتگو با ${p.name}', onTap: onTap);
+    return _Face(p.photos.firstOrNull, p.name, ring: C.red, count: n, hint: n > 0 ? 'گفتگو با ${p.name}، ${fa(n)} پیام نخوانده' : 'گفتگو با ${p.name}', onTap: onTap);
   }
   final String? url;
   final String name, hint;
   final VoidCallback onTap;
   final Color? ring;
-  final bool plus;
+  final VoidCallback? onAdd;
   final int count;
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) => Stack(children: [Semantics(
         button: true, label: hint, excludeSemantics: true, onTap: onTap,
         child: InkWell(borderRadius: BorderRadius.circular(20), onTap: onTap, child: SizedBox(width: 84, child: Column(children: [
           SizedBox(width: 74, height: 74, child: Stack(children: [
             Container(padding: const EdgeInsets.all(3), decoration: BoxDecoration(shape: BoxShape.circle, border: ring == null ? null : Border.all(color: ring!, width: 1.8)), child: ClipOval(child: SizedBox.expand(child: Pic(url)))),
-            if (plus) const PositionedDirectional(bottom: 2, end: 2, child: CircleAvatar(radius: 11, backgroundColor: C.black, child: CircleAvatar(radius: 9, backgroundColor: C.red, child: Icon(Icons.add_rounded, size: 14, color: C.cream)))),
             if (count > 0) PositionedDirectional(top: 0, end: 0, child: CircleAvatar(radius: 10, backgroundColor: C.amber, child: Text(fa(count), style: const TextStyle(fontSize: 12, height: 1.3, color: C.black, fontWeight: FontWeight.w700)))),
           ])),
           const SizedBox(height: 4), Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.5)),
         ]))),
-      );
+      ),
+      // Its own target: with a story already up, the picture shows it and the plus adds another.
+      if (onAdd != null) PositionedDirectional(top: 42, end: 0, child: Semantics(button: true, label: 'استوری تازه', excludeSemantics: true, onTap: onAdd, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onAdd, child: const Padding(padding: EdgeInsets.all(7), child: CircleAvatar(radius: 12, backgroundColor: C.black, child: CircleAvatar(radius: 10, backgroundColor: C.red, child: Icon(Icons.add_rounded, size: 16, color: C.cream))))))),
+    ]);
 }
 
 /// Search, and what the deck is narrowed to. The province changes right here; the rest is one tap away.

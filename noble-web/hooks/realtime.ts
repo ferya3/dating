@@ -26,7 +26,7 @@ export function useRealtime() {
       const stale = (...keys: string[]) => keys.forEach((k) => client.invalidateQueries({ queryKey: [k] }));
       if (type === "message" || type === "ended") stale("conversations");
       if ((type === "message" || type === "read") && data.conversation_id) client.invalidateQueries({ queryKey: ["messages", data.conversation_id] });
-      if (type === "notification") stale("likes", "conversations", "me", "news");
+      if (type === "notification") stale("likes", "conversations", "me", "news", "stories");
       listeners.forEach((l) => l(type, data ?? {}));
     });
     // Look again after every connection, and every few seconds for as long as there is none: some networks block sockets.

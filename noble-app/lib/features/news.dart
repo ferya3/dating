@@ -7,6 +7,7 @@ import '../widgets/ui.dart';
 
 const _news = {
   'like': (Icons.favorite_outline_rounded, 'یک نفر تو را پسندید.'), 'match': (Icons.chat_bubble_outline_rounded, 'هر دو پسندیدید. گفتگویتان باز شد.'), 'photo_rejected': (Icons.image_not_supported_outlined, 'یکی از عکس‌هایت تأیید نشد. عکس دیگری بگذار.'),
+  'story_live': (Icons.motion_photos_on_outlined, 'استوری‌ات تأیید شد و تا ۲۴ ساعت دیده می‌شود.'), 'story_rejected': (Icons.image_not_supported_outlined, 'استوری‌ات تأیید نشد. عکس دیگری بگذار.'),
   'verified': (Icons.verified_outlined, 'هویتت تأیید شد.'), 'verification_failed': (Icons.face_outlined, 'سلفی‌ات تأیید نشد. می‌توانی دوباره بگیری.'), 'warning': (Icons.gpp_maybe_outlined, 'از همکاران ما تذکر گرفتی.'), 'subscription': (Icons.workspace_premium_outlined, 'اشتراکت فعال شد.'),
 };
 

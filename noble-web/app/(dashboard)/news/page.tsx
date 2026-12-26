@@ -1,6 +1,6 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, Crown, Heart, ImageOff, MessageCircle, ScanFace, ShieldAlert, type LucideIcon } from "lucide-react";
+import { BadgeCheck, CircleDashed, Crown, Heart, ImageOff, MessageCircle, ScanFace, ShieldAlert, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 import { Button, cx, State } from "@/components/ui";
@@ -10,6 +10,7 @@ import { when } from "@/services/fa";
 
 const NEWS: Record<string, [LucideIcon, string, string]> = {
   like: [Heart, "یک نفر تو را پسندید.", "/likes"], match: [MessageCircle, "هر دو پسندیدید. گفتگویتان باز شد.", "/messages"], photo_rejected: [ImageOff, "یکی از عکس‌هایت تأیید نشد. عکس دیگری بگذار.", "/profile/edit"],
+  story_live: [CircleDashed, "استوری‌ات تأیید شد و تا ۲۴ ساعت دیده می‌شود.", "/discover"], story_rejected: [ImageOff, "استوری‌ات تأیید نشد. عکس دیگری بگذار.", "/discover"],
   verified: [BadgeCheck, "هویتت تأیید شد.", "/profile"], verification_failed: [ScanFace, "سلفی‌ات تأیید نشد. می‌توانی دوباره بگیری.", "/settings#verify"], warning: [ShieldAlert, "از همکاران ما تذکر گرفتی.", "/terms"], subscription: [Crown, "اشتراکت فعال شد.", "/premium"],
 };
 

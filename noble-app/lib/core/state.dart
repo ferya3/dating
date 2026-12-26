@@ -57,6 +57,7 @@ final meProvider = FutureProvider<Json>((ref) async => await _mine(ref).get('/me
 final conversationsProvider = FutureProvider((ref) async => List<Json>.from(await _mine(ref).get('/conversations')));
 final likesProvider = FutureProvider<Json>((ref) async => await _mine(ref).get('/likes'));
 final newsProvider = FutureProvider((ref) async => List<Json>.from(await _mine(ref).get('/notifications')));
+final storiesProvider = FutureProvider<Json>((ref) async => await _mine(ref).get('/stories'));
 final picksProvider = FutureProvider<Json>((ref) async => await _mine(ref).get('/compatibility'));
 
 /// The order of the first page: all (best fit), new, nearby or popular.

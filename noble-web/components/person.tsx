@@ -6,9 +6,9 @@ import { fa } from "@/services/fa";
 import type { Compatibility, Part, Person } from "@/services/types";
 import { cx, Tag } from "./ui";
 
-export const Photo = ({ url, alt, className }: { url?: string; alt: string; className?: string }) =>
+export const Photo = ({ url, alt, className, onLoad, onError }: { url?: string; alt: string; className?: string; onLoad?: () => void; onError?: () => void }) =>
   // eslint-disable-next-line @next/next/no-img-element -- signed, private pictures must not pass through a shared image cache
-  url ? <img src={media(url)} alt={alt} className={cx("size-full bg-stone object-cover", className)} /> : <div className={cx("size-full bg-stone", className)} />;
+  url ? <img src={media(url)} alt={alt} onLoad={onLoad} onError={onError} className={cx("size-full bg-stone object-cover", className)} /> : <div className={cx("size-full bg-stone", className)} />;
 export const Avatar = ({ person, size = 56 }: { person: Pick<Person, "name" | "photos">; size?: number }) => <span className="block shrink-0 overflow-hidden rounded-full border border-accent/40" style={{ width: size, height: size }}><Photo url={person.photos[0]} alt="" /></span>;
 
 export function Name({ person, className }: { person: Person; className?: string }) {

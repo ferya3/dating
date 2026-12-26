@@ -5,6 +5,7 @@ namespace App\Modules\Moderation;
 use App\Modules\Notifications\Notify;
 use App\Modules\Payments\Payment;
 use App\Modules\Profiles\Photo;
+use App\Modules\Stories\Story;
 use App\Modules\Users\User;
 use App\Shared\ApiError;
 use App\Shared\Identifier;
@@ -44,7 +45,7 @@ class AdminController
             'active_day' => DB::table('users')->where('last_active_at', '>', now()->subDay())->count(), 'matches' => $count('matches'),
             'subscribers' => DB::table('subscriptions')->where('starts_at', '<=', now())->where('ends_at', '>', now())->distinct()->count('user_id'),
             'revenue_month' => (int) Payment::where('status', 'paid')->where('currency', config('noble.payments.currency'))->where('paid_at', '>', now()->subDays(30))->sum('amount'), 'currency' => config('noble.payments.currency'),
-            'queue' => ['photos' => $count('profile_photos', ['status' => 'pending']), 'verifications' => $count('verifications', ['submitted' => true]), 'reports' => $count('reports', ['status' => 'open'])],
+            'queue' => ['photos' => $count('profile_photos', ['status' => 'pending']), 'stories' => Story::whereNull('published_at')->count(), 'verifications' => $count('verifications', ['submitted' => true]), 'reports' => $count('reports', ['status' => 'open'])],
         ];
     }
 
@@ -60,6 +61,26 @@ class AdminController
         $ok || Images::disk()->delete($photo->paths());
         $ok || Notify::send($photo->user_id, 'photo_rejected');
         $this->did($request, $ok ? 'photo_approved' : 'photo_rejected', $photo->user_id);
+
+        return response()->noContent();
+    }
+
+    public function stories()
+    {
+        return Story::whereNull('published_at')->oldest()->limit(40)->get()->map(fn ($s) => ['id' => $s->id, 'user_id' => $s->user_id, 'name' => DB::table('profiles')->where('user_id', $s->user_id)->value('name'), 'url' => $s->url()]);
+    }
+
+    public function decideStory(Request $request, Story $story)
+    {
+        $ok = $request->validate(['approve' => 'required|boolean'])['approve'];
+        // Once: approving again would give it another day.
+        if ($story->published_at) {
+            throw ApiError::notFound();
+        }
+        $ok ? $story->update(['published_at' => now()]) : $story->delete();
+        $ok || Images::disk()->delete($story->path());
+        Notify::send($story->user_id, $ok ? 'story_live' : 'story_rejected');
+        $this->did($request, $ok ? 'story_approved' : 'story_rejected', $story->user_id);
 
         return response()->noContent();
     }

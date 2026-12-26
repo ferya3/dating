@@ -7,7 +7,7 @@ import { Button, cx, Field, Mark, State } from "@/components/ui";
 import { api, ApiError, errorText, media } from "@/services/api";
 import { digits, fa, money, when } from "@/services/fa";
 
-type Stats = { members: number; new_week: number; active_day: number; matches: number; subscribers: number; revenue_month: number; currency: string; queue: { photos: number; verifications: number; reports: number } };
+type Stats = { members: number; new_week: number; active_day: number; matches: number; subscribers: number; revenue_month: number; currency: string; queue: { photos: number; stories: number; verifications: number; reports: number } };
 type Report = { id: string; category: string; details: string; created_at: string; open_against: number; reported: { id: string; status: string; warnings: number } | null; evidence: { profile: { name: string; bio: string } | null; messages: { from: string; body: string; image: boolean; at: string }[] } };
 type Member = { id: string; name: string | null; status: string; role: string; warnings: number; created_at: string; last_active_at: string; subscription: string; verified: boolean; reports: number };
 const STATUS: Record<string, string> = { active: "فعال", limited: "محدود", banned: "بسته‌شده" };
@@ -19,13 +19,13 @@ export default function Admin() {
   if (stats.error instanceof ApiError && stats.error.code === "totp") return <Totp onDone={() => stats.refetch()} />;
   if (stats.isError) return <State title="دسترسی نداری" note={errorText(stats.error)}><Link className="text-accent underline" href="/">صفحه‌ی اصلی</Link></State>;
   const s = stats.data;
-  const tabs: [string, string, number?][] = [["photos", "عکس‌ها", s.queue.photos], ["verifications", "سلفی‌ها", s.queue.verifications], ["reports", "گزارش‌ها", s.queue.reports], ["members", "اعضا"], ["actions", "سوابق"]];
+  const tabs: [string, string, number?][] = [["photos", "عکس‌ها", s.queue.photos], ["stories", "استوری‌ها", s.queue.stories], ["verifications", "سلفی‌ها", s.queue.verifications], ["reports", "گزارش‌ها", s.queue.reports], ["members", "اعضا"], ["actions", "سوابق"]];
   return (
     <main className="mx-auto max-w-6xl px-5 py-7">
       <header className="mb-7 flex items-center gap-3"><Mark size={34} /><h1 className="grow text-4xl">پنل مدیریت</h1><Link href="/discover" className="text-dim hover:text-cream">برگشت به اپ</Link></header>
       <dl className="mb-7 flex flex-wrap gap-x-10 gap-y-4 border-y border-line py-5">{([["اعضا", fa(s.members)], ["تازه در این هفته", fa(s.new_week)], ["فعال در ۲۴ ساعت", fa(s.active_day)], ["آشنایی‌ها", fa(s.matches)], ["مشترک‌ها", fa(s.subscribers)], ["درآمد ۳۰ روز", money(s.revenue_month, s.currency)]] as const).map(([k, v]) => <div key={k}><dt className="text-sm text-dim">{k}</dt><dd className="text-2xl font-bold">{v}</dd></div>)}</dl>
       <div role="tablist" className="no-bar mb-6 flex gap-1 overflow-x-auto">{tabs.map(([id, label, n]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cx("min-h-11 shrink-0 rounded-xl px-5", tab === id ? "red-fill font-bold" : "text-dim hover:text-cream")}>{label}{!!n && ` (${fa(n)})`}</button>)}</div>
-      {tab === "photos" ? <Photos /> : tab === "verifications" ? <Verifications /> : tab === "reports" ? <Reports /> : tab === "members" ? <Members /> : <Actions />}
+      {tab === "photos" ? <Photos key="p" name="photos" /> : tab === "stories" ? <Photos key="s" name="stories" /> : tab === "verifications" ? <Verifications /> : tab === "reports" ? <Reports /> : tab === "members" ? <Members /> : <Actions />}
     </main>
   );
 }
@@ -45,9 +45,9 @@ function useQueue<T>(name: string) {
   return { decide, view };
 }
 /* eslint-disable @next/next/no-img-element */
-function Photos() {
-  const { decide, view } = useQueue<{ id: string; name: string; url: string }>("photos");
-  return view((rows) => <ul className="grid grid-cols-2 gap-5 md:grid-cols-4">{rows.map((p) => <li key={p.id} className="grid gap-2"><img src={media(p.url)} alt={`عکس ${p.name}`} className="aspect-[3/4] w-full rounded-xl object-cover" /><p>{p.name}</p><div className="grid grid-cols-2 gap-2"><Button className="px-2" onClick={() => decide(p.id, { approve: true })}>تأیید</Button><Button className="px-2" tone="danger" onClick={() => decide(p.id, { approve: false })}>رد</Button></div></li>)}</ul>);
+function Photos({ name }: { name: "photos" | "stories" }) {
+  const { decide, view } = useQueue<{ id: string; name: string; url: string }>(name);
+  return view((rows) => <ul className="grid grid-cols-2 gap-5 md:grid-cols-4">{rows.map((p) => <li key={p.id} className="grid gap-2"><img src={media(p.url)} alt={`عکس ${p.name}`} className="aspect-[3/4] w-full rounded-xl bg-coal object-contain" /><p>{p.name}</p><div className="grid grid-cols-2 gap-2"><Button className="px-2" onClick={() => decide(p.id, { approve: true })}>تأیید</Button><Button className="px-2" tone="danger" onClick={() => decide(p.id, { approve: false })}>رد</Button></div></li>)}</ul>);
 }
 function Verifications() {
   const { decide, view } = useQueue<{ id: string; name: string; pose: string; selfie: string | null; photos: string[] }>("verifications");

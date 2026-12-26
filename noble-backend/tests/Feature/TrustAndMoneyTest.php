@@ -54,7 +54,7 @@ class TrustAndMoneyTest extends TestCase
         $this->as($him)->deleteJson('/api/v1/me', ['confirm' => 'delete'])->assertNoContent();
 
         $this->staff();
-        $this->getJson('/api/v1/admin/stats')->assertOk()->assertJsonPath('queue', ['photos' => 1, 'verifications' => 1, 'reports' => 1]);
+        $this->getJson('/api/v1/admin/stats')->assertOk()->assertJsonPath('queue', ['photos' => 1, 'stories' => 0, 'verifications' => 1, 'reports' => 1]);
         $this->postJson("/api/v1/admin/photos/$photo", ['approve' => false])->assertNoContent();
         Storage::disk('media')->assertMissing("photos/$photo-full.jpg");
         $v = $this->getJson('/api/v1/admin/verifications')->assertOk()->json('0');

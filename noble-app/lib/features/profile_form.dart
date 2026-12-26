@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -79,9 +80,10 @@ class _PlaceState extends ConsumerState<Place> {
   }
 }
 
+Future<Uint8List?> pickBytes({ImageSource source = ImageSource.gallery}) async => (await ImagePicker().pickImage(source: source, maxWidth: 2400, maxHeight: 2400, imageQuality: 92, preferredCameraDevice: CameraDevice.front, requestFullMetadata: false))?.readAsBytes();
 Future<MultipartFile?> pickImage(String name, {ImageSource source = ImageSource.gallery}) async {
-  final x = await ImagePicker().pickImage(source: source, maxWidth: 2400, maxHeight: 2400, imageQuality: 92, preferredCameraDevice: CameraDevice.front, requestFullMetadata: false);
-  return x == null ? null : MultipartFile.fromBytes(await x.readAsBytes(), filename: '$name.jpg');
+  final bytes = await pickBytes(source: source);
+  return bytes == null ? null : MultipartFile.fromBytes(bytes, filename: '$name.jpg');
 }
 
 class PhotoGrid extends ConsumerStatefulWidget {

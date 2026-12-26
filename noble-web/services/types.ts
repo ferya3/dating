@@ -21,5 +21,8 @@ export type Me = {
 };
 export type Conversation = { id: string; person: Person; unread: number; matched_at: string; last: { body: string; mine: boolean; at: string } | null };
 export type Message = { id: number; client_id: string; mine: boolean; body: string; image: string | null; created_at: string; flags: string[]; read: boolean };
+export type Story = { id: string; url: string; at: string; seen: boolean };
+export type MyStory = { id: string; url: string; at: string; status: "pending" | "live"; views: number };
+export type Stories = { mine: MyStory[]; people: { person: Person; seen: boolean; stories: Story[] }[] };
 export type Match = { conversation_id: string; person: Person };
 export type Plans = { currency: string; tiers: Record<string, Tier>; plans: { id: string; tier: "premium" | "elite"; months: number; amount: number }[] };

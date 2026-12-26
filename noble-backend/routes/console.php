@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Moderation\Totp;
+use App\Modules\Stories\Story;
 use App\Modules\Users\User;
 use App\Shared\Identifier;
 use App\Shared\Images;
@@ -23,6 +24,11 @@ Artisan::command('noble:prune', function () {
     DB::table('notifications')->where('created_at', '<', now()->subDays(90))->delete();
     DB::table('audit_logs')->where('created_at', '<', now()->subDays(180))->delete();
     DB::table('payments')->where('status', 'pending')->where('created_at', '<', now()->subDays(7))->delete();
+    // Over, or never looked at by anyone.
+    foreach (Story::where('published_at', '<', now()->subHours(Story::HOURS))->orWhere(fn ($q) => $q->whereNull('published_at')->where('created_at', '<', now()->subDays(7)))->get() as $story) {
+        $story->delete();
+        Images::disk()->delete($story->path());
+    }
     // An unreviewed selfie is not kept for ever: the member is asked again.
     foreach (DB::table('verifications')->where('updated_at', '<', now()->subDays(14))->get() as $v) {
         Images::disk()->delete("selfies/{$v->user_id}");

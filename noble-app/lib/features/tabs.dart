@@ -41,7 +41,34 @@ class _HomeState extends ConsumerState<Home> with WidgetsBindingObserver {
   // Coming back from the bank's page, or simply after a while: what we show may be old.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) ref..invalidate(meProvider)..invalidate(conversationsProvider)..invalidate(likesProvider)..invalidate(newsProvider);
+    if (state == AppLifecycleState.resumed) ref..invalidate(meProvider)..invalidate(conversationsProvider)..invalidate(likesProvider)..invalidate(newsProvider)..invalidate(storiesProvider);
+  }
+
+  Future<void> more() async {
+    final news = (ref.read(newsProvider).value ?? const []).any((n) => n['read_at'] == null);
+    final choice = await openSheet<String>(context, title: 'بیشتر', builder: (s) => Column(spacing: 10, children: [
+          Btn(news ? 'اعلان‌ها (تازه دارد)' : 'اعلان‌ها', icon: Icons.notifications_none_rounded, tone: Tone.line, onTap: () => Navigator.pop(s, 'news')),
+          Btn('چه کسی را نشانم بده', icon: Icons.tune_rounded, tone: Tone.line, onTap: () => Navigator.pop(s, 'filters')),
+          Btn('برگرداندن آخرین نفری که رد کردم', icon: Icons.undo_rounded, tone: Tone.line, onTap: () => Navigator.pop(s, 'undo')),
+          Btn('تازه کردن پیشنهادها', icon: Icons.refresh_rounded, tone: Tone.line, onTap: () => Navigator.pop(s, 'refresh')),
+        ]));
+    if (!mounted) return;
+    switch (choice) {
+      case 'news': go(context, const NewsPage());
+      case 'filters': go(context, const FiltersPage());
+      case 'undo':
+        try {
+          final r = await ref.api.post('/likes/rewind');
+          if (!mounted) return;
+          if (r['person'] != null) ref.read(deckProvider.notifier).putBack(r['person']);
+          show(0);
+        } catch (e) {
+          if (mounted) await problem(context, e);
+        }
+      case 'refresh':
+        ref..invalidate(deckProvider)..invalidate(storiesProvider);
+        show(0);
+    }
   }
 
   final shell = GlobalKey<ScaffoldState>();
@@ -50,26 +77,29 @@ class _HomeState extends ConsumerState<Home> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     ref.watch(realtimeProvider);
     final unread = (ref.watch(conversationsProvider).value ?? const []).fold<int>(0, (n, c) => n + (c['unread'] as int));
-    final pages = [DiscoverTab(onMenu: () => shell.currentState!.openDrawer(), onSearch: () => show(1)), const SearchPage(back: false), MessagesTab(onDiscover: () => show(0))];
+    final likes = ref.watch(likesProvider).value?['total'] as int? ?? 0, news = (ref.watch(newsProvider).value ?? const []).any((n) => n['read_at'] == null);
+    final pages = [DiscoverTab(onSearch: () => show(1)), const SearchPage(back: false), MessagesTab(onDiscover: () => show(0))];
     return PopScope(
       canPop: tab == 0, onPopInvokedWithResult: (did, _) { if (!did) show(0); },
       child: Scaffold(
         key: shell, extendBody: true, drawer: const _Menu(), drawerEdgeDragWidth: 0,
         body: IndexedStack(index: tab, children: [for (final (i, p) in pages.indexed) seen.contains(i) ? TickerMode(enabled: i == tab, child: p) : const SizedBox()]),
-        bottomNavigationBar: _Bar(at: tab, unread: unread, onTap: show),
+        bottomNavigationBar: _Bar(at: tab, unread: unread, likes: likes, news: news, onTap: show, onMenu: () => shell.currentState!.openDrawer(), onMore: more),
       ),
     );
   }
 }
 
-/// Frosted glass that floats over the page, with a red light where we are.
+/// Frosted glass that floats over the page, with a red light where we are: three places between the menu and "more".
 class _Bar extends StatelessWidget {
-  const _Bar({required this.at, required this.unread, required this.onTap});
-  final int at, unread;
+  const _Bar({required this.at, required this.unread, required this.likes, required this.news, required this.onTap, required this.onMenu, required this.onMore});
+  final int at, unread, likes;
+  final bool news;
   final ValueChanged<int> onTap;
+  final VoidCallback onMenu, onMore;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.fromLTRB(26, 0, 26, 12 + MediaQuery.paddingOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(16, 0, 16, 12 + MediaQuery.paddingOf(context).bottom),
         child: Center(heightFactor: 1, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: ClipRRect(
           borderRadius: BorderRadius.circular(34),
           child: BackdropFilter(
@@ -78,12 +108,14 @@ class _Bar extends StatelessWidget {
               height: 68, decoration: BoxDecoration(borderRadius: BorderRadius.circular(34), color: const Color(0xA6202021), border: Border.all(color: const Color(0x1FFFFFFF))),
               child: Stack(children: [
                 AnimatedAlign(
-                  duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic, alignment: AlignmentDirectional(at - 1, 0),
-                  child: const FractionallySizedBox(widthFactor: .62, heightFactor: 1, child: DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(radius: 1.5, colors: [Color(0xB3A11C16), Color(0x00A11C16)])))),
+                  duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic, alignment: AlignmentDirectional((at - 1) * .8, 0),
+                  child: const FractionallySizedBox(widthFactor: .5, heightFactor: 1, child: DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(radius: 1.25, colors: [Color(0xB3A11C16), Color(0x00A11C16)])))),
                 ),
                 Row(children: [
+                  Expanded(child: _tab(Icons.menu_rounded, likes > 0 ? 'منو، ${fa(likes)} پسند تازه' : 'منو', onMenu, dot: likes > 0)),
                   for (final (i, (icon, label)) in const [(Icons.home_rounded, 'خانه'), (Icons.search_rounded, 'جست‌وجو'), (Icons.chat_rounded, 'پیام‌ها')].indexed)
-                    Expanded(child: _tab(icon, label, i == at, i == 2 ? unread : 0, () => onTap(i))),
+                    Expanded(child: _tab(icon, label, () => onTap(i), on: i == at, count: i == 2 ? unread : 0)),
+                  Expanded(child: _tab(Icons.more_vert_rounded, news ? 'بیشتر، اعلان تازه داری' : 'بیشتر', onMore, dot: news)),
                 ]),
               ]),
             ),
@@ -91,11 +123,11 @@ class _Bar extends StatelessWidget {
         ))),
       );
 
-  Widget _tab(IconData icon, String label, bool on, int count, VoidCallback tap) => Semantics(
+  Widget _tab(IconData icon, String label, VoidCallback tap, {bool on = false, int count = 0, bool dot = false}) => Semantics(
         button: true, selected: on, label: count > 0 ? '$label، ${fa(count)} تازه' : label, excludeSemantics: true, onTap: tap,
         child: InkResponse(onTap: tap, radius: 34, child: Center(child: Badge(
           isLabelVisible: count > 0, backgroundColor: C.amber, textColor: C.black, label: Text(fa(count), style: const TextStyle(fontFamily: 'Vazirmatn', fontWeight: FontWeight.w700)),
-          child: AnimatedContainer(duration: const Duration(milliseconds: 260), width: 48, height: 48, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? C.red : const Color(0x00A11C16)), child: Icon(icon, size: 25, color: C.cream)),
+          child: AnimatedContainer(duration: const Duration(milliseconds: 260), width: 48, height: 48, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? C.red : const Color(0x00A11C16)), child: Stack(alignment: Alignment.center, children: [Icon(icon, size: 25, color: C.cream), if (dot) const PositionedDirectional(top: 9, end: 9, child: CircleAvatar(radius: 4.5, backgroundColor: C.accent))])),
         ))),
       );
 }

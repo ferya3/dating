@@ -112,7 +112,7 @@ final realtimeProvider = Provider<Realtime?>((ref) {
   live.events.listen((e) {
     if (const ['message', 'ended', 'sync', 'notification'].contains(e.type)) ref.invalidate(conversationsProvider);
     if (e.type == 'notification') {
-      ref..invalidate(likesProvider)..invalidate(newsProvider);
+      ref..invalidate(likesProvider)..invalidate(newsProvider)..invalidate(storiesProvider);
       ref.invalidate(meProvider);
     }
   });

@@ -5,6 +5,7 @@ namespace App\Modules\Users;
 use App\Modules\Profiles\Photo;
 use App\Modules\Profiles\Preference;
 use App\Modules\Profiles\Profile;
+use App\Modules\Stories\Story;
 use App\Modules\Subscriptions\Tier;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -41,6 +42,11 @@ class User extends Authenticatable
     public function photos(): HasMany
     {
         return $this->hasMany(Photo::class)->orderBy('position');
+    }
+
+    public function stories(): HasMany
+    {
+        return $this->hasMany(Story::class);
     }
 
     /** @return list<string> */

@@ -9,6 +9,7 @@ use App\Modules\Moderation\SafetyController;
 use App\Modules\Notifications\NotificationController;
 use App\Modules\Payments\PaymentController;
 use App\Modules\Profiles\ProfileController;
+use App\Modules\Stories\StoryController;
 use App\Modules\Subscriptions\SubscriptionController;
 use App\Modules\Users\AccountController;
 use App\Modules\Verification\VerificationController;
@@ -25,6 +26,7 @@ Route::prefix('v1')->group(function () {
 
     Route::middleware('signed:relative')->group(function () {
         Route::get('media/photos/{photo}/{variant}', [ProfileController::class, 'media'])->whereUuid('photo')->name('media.photo');
+        Route::get('media/stories/{story}', [StoryController::class, 'media'])->whereUuid('story')->name('media.story');
         Route::get('media/messages/{message}', [ConversationController::class, 'media'])->whereNumber('message')->name('media.message');
     });
 
@@ -46,6 +48,11 @@ Route::prefix('v1')->group(function () {
             Route::post('photos', [ProfileController::class, 'addPhoto'])->middleware('throttle:uploads');
             Route::delete('photos/{id}', [ProfileController::class, 'deletePhoto'])->whereUuid('id');
             Route::post('photos/{id}/main', [ProfileController::class, 'mainPhoto'])->whereUuid('id');
+
+            Route::get('stories', [StoryController::class, 'index']);
+            Route::post('stories', [StoryController::class, 'store'])->middleware('throttle:uploads');
+            Route::post('stories/{id}/seen', [StoryController::class, 'seen'])->whereUuid('id');
+            Route::delete('stories/{id}', [StoryController::class, 'destroy'])->whereUuid('id');
 
             Route::get('discover', [DiscoveryController::class, 'discover']);
             Route::get('search', [DiscoveryController::class, 'search']);
@@ -91,6 +98,8 @@ Route::prefix('v1')->group(function () {
             Route::get('stats', [AdminController::class, 'stats']);
             Route::get('photos', [AdminController::class, 'photos']);
             Route::post('photos/{photo}', [AdminController::class, 'decidePhoto'])->whereUuid('photo');
+            Route::get('stories', [AdminController::class, 'stories']);
+            Route::post('stories/{story}', [AdminController::class, 'decideStory'])->whereUuid('story');
             Route::get('verifications', [AdminController::class, 'verifications']);
             Route::post('verifications/{id}', [AdminController::class, 'decideVerification'])->whereUuid('id');
             Route::get('reports', [AdminController::class, 'reports']);

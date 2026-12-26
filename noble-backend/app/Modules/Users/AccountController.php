@@ -38,7 +38,7 @@ class AccountController
 
         return response()->json([
             'exported_at' => now(), 'account' => $this->show($request),
-            'consents' => $rows('consents'),
+            'consents' => $rows('consents'), 'stories' => $rows('stories'),
             'likes_sent' => Like::where('from_id', $u->id)->get(['to_id', 'kind', 'note', 'created_at']),
             'messages_sent' => Message::where('sender_id', $u->id)->get(['conversation_id', 'body', 'created_at']),
             'payments' => $rows('payments'), 'subscriptions' => $rows('subscriptions'), 'blocks' => $rows('blocks', 'blocker_id'),
@@ -56,7 +56,7 @@ class AccountController
 
     public static function erase(User $user): void
     {
-        $files = [...$user->photos->flatMap->paths(), "selfies/{$user->id}",
+        $files = [...$user->photos->flatMap->paths(), ...$user->stories->map->path(), "selfies/{$user->id}",
             ...Message::where('sender_id', $user->id)->whereNotNull('file')->pluck('file')];
         DB::transaction(function () use ($user) {
             DB::table('one_time_codes')->whereIn('identifier_hash', $user->hashes())->delete();

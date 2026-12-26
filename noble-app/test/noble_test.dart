@@ -11,6 +11,7 @@ import 'package:noble/core/realtime.dart';
 import 'package:noble/core/state.dart';
 import 'package:noble/features/chat.dart';
 import 'package:noble/features/discover.dart';
+import 'package:noble/features/stories.dart';
 import 'package:noble/main.dart';
 import 'package:noble/widgets/person.dart';
 
@@ -125,5 +126,37 @@ void main() {
     expect((shown(), opened), ('/c', 0));
     await tap(.5);
     expect(opened, 1);
+  });
+
+  testWidgets('stories follow each other, start where one left off, and close at the end', (tester) async {
+    final server = FakeServer((o) => (204, null));
+    Json story(String id, bool seen) => {'id': id, 'url': '/$id', 'at': '2026-12-26T12:00:00Z', 'seen': seen};
+    Person person(String name) => Person({'id': name, 'name': name, 'age': 28, 'photos': <String>[]});
+    await tester.pumpWidget(ProviderScope(retry: (_, _) => null, overrides: [apiProvider.overrideWithValue(apiWith(server))], child: MaterialApp(home: Builder(builder: (context) => TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => StoryViewer([Reel(person('سارا'), [story('a', true), story('b', false)]), Reel(person('مینا'), [story('c', false)])], 0))), child: const Text('باز کن'))))));
+    await tester.tap(find.text('باز کن'));
+    Future<void> settle() async { for (var i = 0; i < 6; i++) { await tester.pump(const Duration(milliseconds: 100)); } }
+    await settle();
+    List<String> seen() => [for (final o in server.asked) o.path];
+    expect(find.text('سارا'), findsOneWidget);
+    expect(seen(), ['/stories/b/seen']); // the pictures fail to load here, which must not stop anything
+    final size = tester.getSize(find.byType(StoryViewer));
+    await tester.tapAt(Offset(size.width * .9, size.height / 2)); // back
+    await settle();
+    expect(seen().last, '/stories/a/seen');
+    await tester.pump(const Duration(seconds: 6));
+    await settle();
+    expect(seen().last, '/stories/b/seen');
+    await tester.tapAt(Offset(size.width * .2, size.height / 2)); // onwards, to the next person
+    await settle();
+    expect(find.text('مینا'), findsOneWidget);
+    final hold = await tester.startGesture(Offset(size.width * .2, size.height / 2));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 9));
+    expect(find.text('مینا'), findsOneWidget);
+    await hold.up();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 7));
+    await settle();
+    expect(find.byType(StoryViewer), findsNothing);
   });
 }
